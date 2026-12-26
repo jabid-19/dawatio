@@ -25,6 +25,7 @@ interface RSVPFormProps {
   }
   inputStyle?: 'bordered' | 'underline' | 'filled'
   lang?: Lang
+  words?: Partial<(typeof inviteText)[Lang]['rsvp']> // the host's own wording
   guest?: string // fills in the name, which can still be changed
   successMessage?: string
 }
@@ -35,10 +36,11 @@ export default function RSVPForm({
   colors = {},
   inputStyle = 'bordered',
   lang = 'en',
+  words,
   guest = '',
-  successMessage = inviteText[lang].rsvp.thanks,
+  successMessage,
 }: RSVPFormProps) {
-  const text = inviteText[lang].rsvp
+  const text = { ...inviteText[lang].rsvp, ...words }
   // Wide spacing and capitals break the joined top line of Bangla
   const labelClass = cn('opacity-60', lang === 'bn' ? 'text-base opacity-80' : 'text-xs uppercase tracking-wide')
   const [form, setForm] = useState<RSVPFormData>({
@@ -95,7 +97,7 @@ export default function RSVPForm({
         style={{ color: colors.successText }}
       >
         <CheckCircle2 className="w-12 h-12" style={{ color: colors.checkboxAccent || colors.button }} />
-        <p className="text-lg font-medium">{successMessage}</p>
+        <p className="text-lg font-medium">{successMessage ?? text.thanks}</p>
       </motion.div>
     )
   }

@@ -1,4 +1,4 @@
-import { Cloud, Falling, Garland, Layer, Names, Piece, Reveal, TapHint, WhenWhere, at, go, round, u, type SceneProps } from '../stage'
+import { Cloud, Falling, Garland, Greeting, Layer, Names, Piece, Reveal, TapHint, WhenWhere, at, go, round, u, type SceneProps } from '../stage'
 
 const PARTY = ['#E0246F', '#FFD23F', '#1FA97A', '#FF6A3D', '#7B3FC4']
 const BALLOONS = [[0, 0, 24], [26, -34, 21], [-12, -46, 20], [20, -80, 23], [-10, -100, 19], [28, -126, 20], [4, -152, 17], [36, -168, 15], [-22, 30, 21], [24, 34, 22]]
@@ -146,8 +146,9 @@ export default function UdbodhonScene({ open, words }: SceneProps) {
       </Layer>
 
       <div className="absolute inset-x-0 text-center text-white" style={{ top: '9%', paddingInline: u(44) }}>
-        <p className="font-(family-name:--invite-font) font-bold" style={{ fontSize: u(50), lineHeight: 1.2 }}>{words.label}</p>
+        <p className="font-(family-name:--invite-font) font-bold" style={{ fontSize: u(43), lineHeight: 1.2 }}>{words.label}</p>
         <Reveal open={open} delay={1.6}>
+          <Greeting words={words} />
           <p className="text-balance font-medium" style={{ fontSize: u(16), lineHeight: 1.5, marginBlock: u(6) }}>{words.line}</p>
           <WhenWhere words={words} />
         </Reveal>

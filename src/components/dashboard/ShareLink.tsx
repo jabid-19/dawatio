@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import Button, { buttonClass } from '@/components/ui/Button'
 import DemoNote from '@/components/ui/DemoNote'
 import type { DawatEvent } from '@/lib/dummy-data'
-import { inviteText } from '@/lib/i18n/invite'
+import { inviteWords } from '@/lib/i18n/invite'
 import { useLanguage } from '@/lib/language-context'
 import { getInviteLabel, getInviteUrl } from '@/lib/site'
 
@@ -15,9 +15,9 @@ export function LinkButtons({ event, guest }: { event: DawatEvent; guest?: strin
   const { t } = useLanguage()
   const text = t.dash.sharePage
   const [copied, setCopied] = useState(false)
-  const words = inviteText[event.language ?? 'en']
+  const words = inviteWords({ ...event, language: event.language ?? 'en' })
   const url = getInviteUrl(event.slug, guest)
-  const message = `${guest ? `${words.dear(guest)},\n` : ''}${event.title}\n${words.share} ${url}`
+  const message = [words.greeting, guest && `${words.dear} ${guest},`, event.title, `${words.share} ${url}`].filter(Boolean).join('\n')
 
   async function handleCopy() {
     try {

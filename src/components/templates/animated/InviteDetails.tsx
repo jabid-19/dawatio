@@ -7,7 +7,7 @@ import type { DawatEvent } from '@/lib/dummy-data'
 import type { RSVPFormData } from '@/lib/templates-data'
 import type { Lang } from '@/lib/i18n/bn'
 import { AlponaBorder } from '@/components/landing/Alpona'
-import { ceremonyName, inviteDate, inviteText, inviteTime } from '@/lib/i18n/invite'
+import { ceremonyName, inviteDate, inviteTime, inviteWords, isArabic } from '@/lib/i18n/invite'
 import { fadeUpAnim, viewport } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { useVideoUrl } from '@/lib/video-store'
@@ -19,7 +19,7 @@ import RSVPForm from '../shared/RSVPForm'
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <motion.section initial="initial" whileInView="animate" viewport={viewport} variants={fadeUpAnim} className="px-6 py-10">
-      <h2 className="mb-5 text-center font-festive text-3xl font-bold leading-tight text-(--c-primary)">{title}</h2>
+      {title && <h2 className="mb-5 text-balance text-center font-festive text-3xl font-bold leading-tight text-(--c-primary)">{title}</h2>}
       {children}
     </motion.section>
   )
@@ -54,7 +54,7 @@ interface InviteDetailsProps {
 }
 
 export default function InviteDetails({ event, lang, guest, onRsvpSubmit }: InviteDetailsProps) {
-  const text = inviteText[lang]
+  const text = inviteWords(event)
   const show = (key: 'about' | 'countdown' | 'schedule' | 'gallery' | 'rsvp') => event.templateContent?.sections?.[key] !== false
   const photos = event.templateContent?.galleryImages ?? []
   const videoUrl = useVideoUrl(event.templateContent?.video)
@@ -74,8 +74,8 @@ export default function InviteDetails({ event, lang, guest, onRsvpSubmit }: Invi
       )}
 
       {show('about') && (guest || event.description || parents.length > 0 || host) && (
-        <Section title={text.sections.about}>
-          {guest && <p className="mb-3 text-center font-festive text-xl font-bold">{text.dear(guest)},</p>}
+        <Section title={text.about}>
+          {guest && <p className="mb-3 text-center font-festive text-xl font-bold">{text.dear} {guest},</p>}
           {event.description && <p className="text-pretty text-center text-lg leading-relaxed">{event.description}</p>}
           {parents.length > 0 && (
             <dl className={cn('mt-6 grid gap-4 text-center', parents.length === 2 && 'grid-cols-2')}>
@@ -100,7 +100,7 @@ export default function InviteDetails({ event, lang, guest, onRsvpSubmit }: Invi
       )}
 
       {show('countdown') && (
-        <Section title={text.sections.countdown}>
+        <Section title={text.countdown}>
           <CountdownTimer
             targetDate={event.eventDate}
             lang={lang}
@@ -111,7 +111,7 @@ export default function InviteDetails({ event, lang, guest, onRsvpSubmit }: Invi
       )}
 
       {show('schedule') && event.subEvents.length > 0 && (
-        <Section title={text.sections.schedule}>
+        <Section title={text.schedule}>
           <ul className="grid gap-4">
             {event.subEvents.map((item) => {
               const date = inviteDate(item.date || event.eventDate, lang)
@@ -149,19 +149,19 @@ export default function InviteDetails({ event, lang, guest, onRsvpSubmit }: Invi
       )}
 
       {show('gallery') && photos.length > 0 && (
-        <Section title={text.sections.gallery}>
+        <Section title={text.gallery}>
           <Gallery images={photos} columns={2} />
         </Section>
       )}
 
       {videoUrl && (
-        <Section title={text.sections.video}>
+        <Section title={text.video}>
           <InviteVideo src={videoUrl} />
         </Section>
       )}
 
       {show('rsvp') && (
-        <Section title={text.sections.rsvp}>
+        <Section title={text.rsvp}>
           <div className="rounded-3xl bg-white p-5">
             <RSVPForm
               subEvents={event.subEvents.map((e) => {
@@ -169,12 +169,26 @@ export default function InviteDetails({ event, lang, guest, onRsvpSubmit }: Invi
                 return { ...e, name: ceremonyName(e.name, lang), date: date ? `${date.day} ${date.month}` : '' }
               })}
               lang={lang}
+              words={text}
               guest={guest}
               onSubmit={onRsvpSubmit}
               colors={{ button: 'var(--c-primary)', buttonText: 'var(--c-surface)', label: 'var(--c-text)', checkboxAccent: 'var(--c-primary)', successText: 'var(--c-text)' }}
             />
           </div>
         </Section>
+      )}
+
+      {text.closing && (
+        <motion.p
+          initial="initial"
+          whileInView="animate"
+          viewport={viewport}
+          variants={fadeUpAnim}
+          {...(isArabic(text.closing) && { lang: 'ar', dir: 'rtl' })}
+          className={cn('text-balance px-8 pb-12 pt-2 text-center text-2xl font-bold leading-relaxed text-(--c-primary)', isArabic(text.closing) ? 'font-(family-name:--font-amiri)' : 'font-festive')}
+        >
+          {text.closing}
+        </motion.p>
       )}
 
       <div className="bg-(--c-primary) text-(--c-surface)">

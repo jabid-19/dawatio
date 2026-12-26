@@ -25,6 +25,7 @@ export interface CreateFormState {
   hostName?: string
   message?: string
   language?: DawatEvent['language']
+  wording?: DawatEvent['wording']
 }
 
 const isoDay = (ms: number) => new Date(ms).toISOString().split('T')[0]
@@ -60,6 +61,7 @@ export function formToEvent(form: CreateFormState): DawatEvent {
     hostName: only('hostName', form.hostName),
     message: only('message', form.message),
     language: form.language,
+    wording: form.wording,
   }
 }
 

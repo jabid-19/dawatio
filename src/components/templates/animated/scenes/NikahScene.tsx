@@ -91,7 +91,7 @@ export default function NikahScene({ open, words }: SceneProps) {
             <path d="M44 226H356" stroke="var(--c-secondary)" strokeWidth="7" />
           </Piece>
 
-          <Piece style={go(open, { transform: `translateY(${u(110)})` }, { transform: `translateY(${u(48)})` }, 1.8, 0.9)}>
+          <Piece style={go(open, { transform: `translateY(${u(110)})` }, { transform: `translateY(${u(64)})` }, 1.8, 0.9)}>
             {/* Far mosque */}
             <g fill="#E08D80">
               <path d="M70 740V520H82V470Q88 456 94 470V520H106V740ZM330 740V520H318V470Q312 456 306 470V520H294V740Z" />
@@ -128,7 +128,7 @@ export default function NikahScene({ open, words }: SceneProps) {
       </Layer>
 
       <Layer>
-        <OpenWords open={open} words={words} delay={1.6} size={46} className="text-(--c-text)" nameClass="text-(--c-primary)" style={{ top: u(238), width: u(280) }} />
+        <OpenWords open={open} words={words} delay={1.6} size={40} className="text-(--c-text)" nameClass="text-(--c-primary)" style={{ top: u(238), width: u(280) }} />
       </Layer>
       <Falling open={open} count={8}>{(i) => <Petal colour={['#F0579A', '#FFFFFF', '#C8102E'][i % 3]} />}</Falling>
 

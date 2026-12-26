@@ -1,6 +1,6 @@
 import { Alpona } from '@/components/landing/Alpona'
 import { Cardamom, Laddu, Marigold, PaanKhili, Rose, RoseLeaf, Rosogolla, YellowMarigold } from '@/components/landing/dala-items'
-import { Falling, Layer, Names, Petal, Piece, Reveal, TapHint, WhenWhere, at, go, round, u, type SceneProps } from '../stage'
+import { Falling, Greeting, Layer, Names, Petal, Piece, Reveal, TapHint, WhenWhere, at, go, round, u, type SceneProps } from '../stage'
 
 // Half of the betel leaf, drawn on the right of the middle vein (x = 200)
 const HALF = 'M200 196C214 158 262 142 300 160C352 184 356 262 324 330C296 388 240 424 200 474Z'
@@ -84,6 +84,7 @@ export default function PaanScene({ open, words }: SceneProps) {
           <Names words={words} size={54} />
         </Reveal>
         <Reveal open={open} delay={2.3} className="absolute inset-x-0 text-center text-white" style={{ top: u(520), paddingInline: u(46) }}>
+          <Greeting words={words} />
           <p className="font-festive font-bold" style={{ fontSize: u(23), lineHeight: 1.3 }}>{words.label}</p>
           <p className="text-balance font-medium" style={{ fontSize: u(15), lineHeight: 1.5, marginBottom: u(6) }}>{words.line}</p>
           <WhenWhere words={words} />

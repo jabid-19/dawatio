@@ -78,10 +78,10 @@ function QuiltArt() {
       <g transform={at(318, 520, 0.62, 120)}><Fish /></g>
 
       {/* Medallion for the words */}
-      <ellipse cx="200" cy="366" rx="138" ry="182" fill="none" stroke={RED} strokeWidth="26" pathLength="44" strokeDasharray="0 1" strokeLinecap="round" />
-      <ellipse cx="200" cy="366" rx="138" ry="182" fill="none" stroke={YELLOW} strokeWidth="10" pathLength="44" strokeDasharray="0 1" strokeLinecap="round" />
-      <ellipse cx="200" cy="366" rx="130" ry="174" fill={CREAM} />
-      <ellipse cx="200" cy="366" rx="121" ry="165" fill="none" stroke={GREEN} strokeWidth="4" strokeDasharray="10 7" />
+      <ellipse cx="200" cy="366" rx="138" ry="192" fill="none" stroke={RED} strokeWidth="26" pathLength="44" strokeDasharray="0 1" strokeLinecap="round" />
+      <ellipse cx="200" cy="366" rx="138" ry="192" fill="none" stroke={YELLOW} strokeWidth="10" pathLength="44" strokeDasharray="0 1" strokeLinecap="round" />
+      <ellipse cx="200" cy="366" rx="130" ry="184" fill={CREAM} />
+      <ellipse cx="200" cy="366" rx="125" ry="179" fill="none" stroke={GREEN} strokeWidth="4" strokeDasharray="10 7" />
     </>
   )
 }
@@ -154,7 +154,7 @@ export default function KanthaScene({ open, words }: SceneProps) {
           </div>
         </div>
 
-        <OpenWords open={open} words={words} delay={2.1} size={42} className="text-(--c-text)" nameClass="px-[0.7em] text-(--c-primary)" style={{ top: u(366), width: u(236), transform: 'translateY(-58%)' }} />
+        <OpenWords open={open} words={words} delay={2.1} size={34} greetingSize={14.5} className="text-(--c-text)" nameClass="px-[0.7em] text-(--c-primary)" style={{ top: u(366), width: u(236), transform: 'translateY(-55%)' }} />
       </Layer>
     </>
   )

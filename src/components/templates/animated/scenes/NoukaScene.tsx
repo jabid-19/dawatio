@@ -1,4 +1,4 @@
-import { Cloud, Falling, Layer, Names, PETAL_COLOURS, Petal, Piece, Reveal, TapHint, WhenWhere, at, go, u, type SceneProps } from '../stage'
+import { Cloud, Falling, Greeting, Layer, Names, PETAL_COLOURS, Petal, Piece, Reveal, TapHint, WhenWhere, at, go, u, type SceneProps } from '../stage'
 
 const SHORE = 'color-mix(in oklab, var(--c-bg) 45%, #1B0A1E)'
 const WAVES = [
@@ -132,7 +132,8 @@ export default function NoukaScene({ open, words }: SceneProps) {
       </Layer>
 
       <Reveal open={open} delay={2.6} className="absolute inset-x-0 text-center text-[#FFF4DF]" style={{ top: '5%', paddingInline: u(50) }}>
-        <p className="font-(family-name:--invite-font)" style={{ fontSize: u(32), lineHeight: 1.3 }}>{words.label}</p>
+        <Greeting words={words} />
+        <p className="font-(family-name:--invite-font)" style={{ fontSize: u(32), lineHeight: 1.3, marginTop: u(5) }}>{words.label}</p>
         <p className="text-balance" style={{ fontSize: u(15), lineHeight: 1.5 }}>{words.line}</p>
       </Reveal>
 

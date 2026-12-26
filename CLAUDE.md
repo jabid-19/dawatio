@@ -37,7 +37,7 @@ Rendering path: `DawatEvent` → `components/templates/TemplateRenderer.tsx` →
 
 `lib/template-utils.tsx` re-exports `TemplateRenderer` and provides `getPreviewEvent(template)`, which builds sample events for gallery thumbnails.
 
-**Adding a template** touches three places: an entry in `TEMPLATE_CONFIGS` (including `colorSchemes`, `supportedSections`, and `supportedFields`), an entry in `TEMPLATES` in `dummy-data.ts`, and an import plus `case` in `TemplateRenderer.tsx`. The component goes in `components/templates/<category>/`. The ten animated Bangla/English designs work differently: they share `components/templates/animated/AnimatedInvite.tsx` and each adds a scene (see "Animated designs" in `overview.md`).
+**Adding a template** touches three places: an entry in `TEMPLATE_CONFIGS` (including `colorSchemes`, `supportedSections`, and `supportedFields`), an entry in `TEMPLATES` in `dummy-data.ts`, and an import plus `case` in `TemplateRenderer.tsx`. The component goes in `components/templates/<category>/`. The eleven animated Bangla/English designs work differently: they share `components/templates/animated/AnimatedInvite.tsx` and each adds a scene (see "Animated designs" in `overview.md`).
 
 ### Routes
 - `(marketing)/` — landing, `/templates`, `/pricing` (public)

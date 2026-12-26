@@ -72,6 +72,7 @@
   --animate-invite-drift: invite-drift 16s ease-in-out infinite;
   --animate-invite-wave: invite-wave 6s linear infinite;
   --animate-invite-spin: invite-spin 90s linear infinite;
+  --animate-invite-write: invite-write 1.1s ease-in-out both;
 
   @keyframes invite-in {
     from { opacity: 0; }
@@ -98,6 +99,12 @@
   }
   @keyframes invite-spin {
     to { transform: rotate(360deg); }
+  }
+  /* A pen crossing the line it writes, from right to left. */
+  @keyframes invite-write {
+    from { opacity: 0; transform: translateX(var(--reach)); }
+    8%, 92% { opacity: 1; }
+    to { opacity: 0; transform: translateX(calc(var(--reach) * -1)); }
   }
 }
 

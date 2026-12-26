@@ -31,6 +31,7 @@ export const createEventSchema = z.object({
   hostName: z.string().optional(),
   message: z.string().max(300).optional(),
   language: z.enum(['bn', 'en']).optional(),
+  wording: z.record(z.string(), z.string().max(200)).optional(),
   galleryImages: z.array(z.string()).default([]),
   sections: z.record(z.string(), z.boolean()).optional(),
 })

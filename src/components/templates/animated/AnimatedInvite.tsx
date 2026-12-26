@@ -5,11 +5,12 @@ import { ChevronDown } from 'lucide-react'
 import type { DawatEvent } from '@/lib/dummy-data'
 import type { ColorScheme, RSVPFormData } from '@/lib/templates-data'
 import { Alpona } from '@/components/landing/Alpona'
-import { designText, inviteDate, inviteText } from '@/lib/i18n/invite'
+import { inviteDate, inviteWords } from '@/lib/i18n/invite'
 import { cn } from '@/lib/utils'
 import { STAGE_UNIT, type SceneProps, type Words } from './stage'
 import InviteDetails from './InviteDetails'
 import { useAutoScroll } from './useAutoScroll'
+import SalamScene from './scenes/SalamScene'
 import HoludScene from './scenes/HoludScene'
 import NoukaScene from './scenes/NoukaScene'
 import NikahScene from './scenes/NikahScene'
@@ -27,6 +28,7 @@ const TIRO = 'var(--font-tiro-bangla)'
 
 // Each scene and the font its names are written in
 const SCENES: Record<string, { Scene: ComponentType<SceneProps>; font: string }> = {
+  salam: { Scene: SalamScene, font: TIRO },
   holud: { Scene: HoludScene, font: ATMA },
   nouka: { Scene: NoukaScene, font: GALADA },
   nikah: { Scene: NikahScene, font: TIRO },
@@ -47,21 +49,22 @@ export type PlayMode = 'tap' | 'loop' | 'still' | 'cover'
 
 function getWords(event: DawatEvent): Words {
   const lang = event.language ?? 'bn'
-  const text = inviteText[lang]
-  const design = designText[event.template][lang]
+  const { greeting, arabic, label, and, line, tap } = inviteWords(event)
   const names = event.coupleNames
   const isPair = Boolean(names?.partner1 && names.partner2)
   const date = inviteDate(event.eventDate, lang)
   const main = event.subEvents.find((e) => e.date === event.eventDate) ?? event.subEvents[0]
   return {
-    label: design.label,
+    greeting,
+    arabic,
+    label,
     first: isPair ? names!.partner1 : event.personName || event.companyName || event.title,
     second: isPair ? names!.partner2 : undefined,
-    and: text.and,
-    line: event.message || design.line,
+    and,
+    line: event.message || line,
     date: date ? `${date.weekday}, ${date.day} ${date.month} ${date.year}` : '',
     venue: main?.venue ?? '',
-    tap: text.tap,
+    tap,
   }
 }
 
@@ -76,7 +79,7 @@ interface AnimatedInviteProps {
 export default function AnimatedInvite({ event, colors, mode = 'tap', guest, onRsvpSubmit }: AnimatedInviteProps) {
   const { Scene, font } = SCENES[event.template]
   const lang = event.language ?? 'bn'
-  const text = inviteText[lang]
+  const text = inviteWords(event)
   const root = useRef<HTMLDivElement>(null)
   const isStill = mode === 'still' || mode === 'cover'
   const [open, setOpen] = useState(isStill)
@@ -135,7 +138,7 @@ export default function AnimatedInvite({ event, colors, mode = 'tap', guest, onR
           </div>
 
           {!open && mode !== 'loop' && (
-            <button type="button" onClick={() => setOpen(true)} aria-label={guest ? `${text.dear(guest)}, ${text.tap}` : text.tap} className="absolute inset-0 cursor-pointer focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-white" />
+            <button type="button" onClick={() => setOpen(true)} aria-label={guest ? `${text.dear} ${guest}, ${text.tap}` : text.tap} className="absolute inset-0 cursor-pointer focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-white" />
           )}
           {/* Like a name written on an envelope */}
           {!open && mode === 'tap' && guest && (
@@ -145,7 +148,7 @@ export default function AnimatedInvite({ event, colors, mode = 'tap', guest, onR
                 guest.length > 20 ? 'px-3 text-[15px]' : 'px-5 text-lg', // long names stay on one line
               )}
             >
-              {text.dear(guest)}
+              {text.dear} {guest}
             </p>
           )}
           {open && mode === 'tap' && (

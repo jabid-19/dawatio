@@ -1,12 +1,15 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { Pointer } from 'lucide-react'
 import { Marigold, YellowMarigold } from '@/components/landing/dala-items'
+import { isArabic } from '@/lib/i18n/invite'
 import { cn } from '@/lib/utils'
 
 // Every scene is drawn on a 400 × 720 sheet that always covers the screen.
 // One sheet unit is var(--u), so artwork and words grow together on any phone.
 
 export interface Words {
+  greeting: string
+  arabic?: string
   label: string
   first: string
   second?: string
@@ -141,7 +144,7 @@ export function Petal({ colour }: { colour: string }) {
 
 // ─── Words ────────────────────────────────────────────────────────────────────
 
-const letters = (text: string) => text.replace(/\p{M}/gu, '').length
+export const letters = (text: string) => text.replace(/\p{M}/gu, '').length
 
 export function Names({ words, size, inline, className }: { words: Words; size: number; inline?: boolean; className?: string }) {
   const { first, second, and } = words
@@ -172,6 +175,21 @@ export function Reveal({ open, delay, className, style, children }: { open: bool
   )
 }
 
+// "Assalamu Alaikum" or whatever the host starts with. Nothing if they left it empty.
+export function Greeting({ words, className, size = 17 }: { words: Words; className?: string; size?: number }) {
+  if (!words.greeting) return null
+  const arabic = isArabic(words.greeting)
+  return (
+    <p
+      {...(arabic && { lang: 'ar', dir: 'rtl' })}
+      className={cn('text-balance font-semibold', arabic ? 'font-(family-name:--font-amiri)' : 'font-festive', className)}
+      style={{ fontSize: u(arabic ? size * 1.25 : size), lineHeight: 1.45 }}
+    >
+      {words.greeting}
+    </p>
+  )
+}
+
 // The date and place, one under the other.
 export function WhenWhere({ words, className }: { words: Words; className?: string }) {
   return (
@@ -182,11 +200,12 @@ export function WhenWhere({ words, className }: { words: Words; className?: stri
   )
 }
 
-// The usual block of words over an opened scene: occasion, names, a line, then date and place.
-export function OpenWords({ open, words, delay, size = 56, className, style, nameClass }: { open: boolean; words: Words; delay: number; size?: number; className?: string; style?: CSSProperties; nameClass?: string }) {
+// The usual block of words over an opened scene: greeting, occasion, names, a line, then date and place.
+export function OpenWords({ open, words, delay, size = 56, greetingSize, className, style, nameClass }: { open: boolean; words: Words; delay: number; size?: number; greetingSize?: number; className?: string; style?: CSSProperties; nameClass?: string }) {
   return (
     <div className={cn('absolute inset-x-0 mx-auto text-center', className)} style={{ width: u(290), ...style }}>
       <Reveal open={open} delay={delay}>
+        <Greeting words={words} size={greetingSize} />
         <p className="font-festive font-bold" style={{ fontSize: u(20), lineHeight: 1.4 }}>{words.label}</p>
       </Reveal>
       <Reveal open={open} delay={delay + 0.25}>

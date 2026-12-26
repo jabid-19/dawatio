@@ -138,7 +138,7 @@ export default function BoubhatScene({ open, words }: SceneProps) {
       </Layer>
 
       <Layer>
-        <OpenWords open={open} words={words} delay={1.7} size={52} className="text-[#FFF4DF]" nameClass="text-(--c-secondary)" style={{ top: `max(${u(196)}, calc(${u(882)} - 100cqh))`, width: u(300) }} />
+        <OpenWords open={open} words={words} delay={1.7} size={46} className="text-[#FFF4DF]" nameClass="text-(--c-secondary)" style={{ top: `max(${u(180)}, calc(${u(866)} - 100cqh))`, width: u(300) }} />
         <div className="absolute inset-x-0 text-center text-[#FFF4DF]" style={{ top: u(206), ...go(open, { opacity: 1 }, { opacity: 0 }, 0.4) }}>
           <p className="font-festive font-bold" style={{ fontSize: u(19) }}>{words.label}</p>
           <Names words={words} size={54} className="text-(--c-secondary)" />

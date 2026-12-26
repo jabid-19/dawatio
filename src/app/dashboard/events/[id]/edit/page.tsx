@@ -11,6 +11,7 @@ import { LivePreview } from '@/components/create/LivePreview'
 import { MediaFields } from '@/components/create/MediaFields'
 import { StickyPreviewMobile } from '@/components/create/StickyPreviewMobile'
 import { ColorChoice } from '@/components/create/TemplateGallery'
+import { WordingFields } from '@/components/create/WordingFields'
 import { LanguageChoice, NameFields, SectionToggles, TEXTAREA } from '@/components/create/fields'
 import InviteThumb from '@/components/dashboard/InviteThumb'
 import Button from '@/components/ui/Button'
@@ -134,6 +135,7 @@ export default function EditEventPage({ params }: { params: Promise<{ id: string
                     className={TEXTAREA}
                   />
                 </div>
+                {design?.animated && <WordingFields value={event} onChange={(wording) => update({ wording })} />}
               </>
             )}
 

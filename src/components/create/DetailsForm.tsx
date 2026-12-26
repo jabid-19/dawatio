@@ -13,6 +13,7 @@ import CeremonyCard from './CeremonyCard'
 import CoverUpload from './CoverUpload'
 import DateTimePicker from './DateTimePicker'
 import { LanguageChoice, NameFields, TEXTAREA } from './fields'
+import { WordingFields } from './WordingFields'
 import type { CreateFormState } from './LivePreview'
 
 const MAX_DESCRIPTION = 500
@@ -113,6 +114,8 @@ export function DetailsForm({ form, templateConfig, onChange, onBack, onNext, on
         />
         <p className="text-right text-sm text-ink-muted">{num(form.description.length)}/{num(MAX_DESCRIPTION)}</p>
       </div>
+
+      {design?.animated && <WordingFields value={form} onChange={(wording) => update({ wording })} />}
 
       <div>
         {!canAdvance && <p className="mb-3 text-ink-muted">{t.create.required}</p>}

@@ -182,9 +182,9 @@ src/
 │   │   ├── Pricing.tsx              # 4-tier pricing table (Free/Basic/Wedding/Premium)
 │   │   └── Footer.tsx               # Dark footer, 2-column links, branding
 │   │
-│   └── templates/                   # Invite designs: ten animated ones and 36 earlier static ones
+│   └── templates/                   # Invite designs: eleven animated ones and 36 earlier static ones
 │       ├── TemplateRenderer.tsx     # Resolves template + color scheme → renders correct component
-│       ├── animated/                # The ten animated designs, in Bangla and English
+│       ├── animated/                # The eleven animated designs, in Bangla and English
 │       │   ├── AnimatedInvite.tsx   # Cover → tap → scene → details. SCENES maps design id → scene and name font
 │       │   ├── InviteDetails.tsx    # Message, countdown, schedule, gallery, RSVP below the scene
 │       │   ├── stage.tsx            # Shared pieces: Layer, Piece, Names, OpenWords, TapHint, go()
@@ -295,9 +295,11 @@ SSR-safe — all functions check `typeof window` before accessing `localStorage`
 
 ### Animated designs (`src/components/templates/animated/`)
 
-Ten designs: `holud`, `nouka`, `nikah`, `boubhat`, `paan`, `nagordola`, `chandraat`, `kashphul`, `kantha`, `udbodhon`.
+Eleven designs: `salam`, `holud`, `nouka`, `nikah`, `boubhat`, `paan`, `nagordola`, `chandraat`, `kashphul`, `kantha`, `udbodhon`.
 
 - `DawatEvent.language` (`bn` | `en`, default `bn`) sets the language of the invitation. The host picks it in the create form and the edit page. Wording is in `src/lib/i18n/invite.ts`.
+- **The host's own words:** `DawatEvent.wording` keeps only the lines the host changed: greeting, headings, reply form, last line, WhatsApp text. `inviteWords(event)` puts them over our wording, and `WordingFields.tsx` is the form for it. `WORD_GROUPS` lists what can be changed. An emptied line disappears if it is in `CAN_HIDE`; the others go back to our wording, so no button is ever blank.
+- **Greeting:** each design has its own default (`greeting` in `designText`), shown by `<Greeting>` in `stage.tsx`. `salam` also has `arabic`, live text in Amiri that a pen writes from right to left.
 - `play` on `TemplateRenderer`: `tap` (a guest opens it), `loop` (design cards), `still` (already open, no movement; used with `disableEffects`), `cover` (like `still`, first screen only, for small pictures).
 - **A guest's name:** `/i/<slug>#to=<name>` greets that guest on the cover and inside, and fills in the reply form. The Send page makes these links (`getInviteUrl(slug, guest)` in `src/lib/site.ts`). The name comes after `#`, so it never reaches a server.
 - **Plays by itself:** 5 seconds after opening, the page scrolls slowly to the end (`useAutoScroll.ts`). Any touch, click, key or scroll stops it for good. It is off when the phone is set to reduce motion.
@@ -378,7 +380,7 @@ interface TemplateProps {
 
 **DUMMY_RSVPS** — 15 sample RSVPs for `evt_01`
 
-**TEMPLATES** — ten animated designs and 36 older static ones. **The older ones are hidden for now:** `VISIBLE_TEMPLATES` lists only the animated designs, and every place where people choose a design uses it. Invitations that already use an older design still open. To bring the older ones back, remove `t.animated &&` from `VISIBLE_TEMPLATES`. Nine of them stay out even then (`hidden`), because they show invented details. The older designs:
+**TEMPLATES** — eleven animated designs and 36 older static ones. **The older ones are hidden for now:** `VISIBLE_TEMPLATES` lists only the animated designs, and every place where people choose a design uses it. Invitations that already use an older design still open. To bring the older ones back, remove `t.animated &&` from `VISIBLE_TEMPLATES`. Nine of them stay out even then (`hidden`), because they show invented details. The older designs:
 
 | Category   | Free       | Premium                                                                                                                            |
 | ---------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -468,9 +470,9 @@ interface TemplateProps {
 - [x] Hijri date support — tabular algorithm, shown alongside Gregorian in ceremony cards and date picker
 - [x] Colour choice, kept from the preview and changeable later
 
-### Phase 5 — Templates (10 animated, 36 older)
+### Phase 5 — Templates (11 animated, 36 older)
 
-- [x] Ten animated designs in Bangla and English (wedding, holud, nikah, bou-bhat, engagement, birthday, Eid, puja, aqiqah, opening)
+- [x] Eleven animated designs in Bangla and English (Islamic calligraphy, wedding, holud, nikah, bou-bhat, engagement, birthday, Eid, puja, aqiqah, opening)
 - [x] 36 static template components across 6 categories (wedding/birthday/corporate/engagement/festive/other)
 - [x] 30 premium templates support 3 color schemes each via `colors?: ColorScheme` prop
 - [x] 6 free templates render with hardcoded colors (no scheme picker shown)

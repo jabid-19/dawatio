@@ -1,4 +1,5 @@
 import type { Lang } from './i18n/bn'
+import type { Wording } from './i18n/invite'
 
 export const DUMMY_USER = {
   email: 'demo@example.com',
@@ -58,8 +59,9 @@ export interface DawatEvent {
   companyName?: string
   hostName?: string
   message?: string
-  // Only the animated designs can be shown in Bangla
+  // Only the animated designs can be shown in Bangla or reworded
   language?: Lang
+  wording?: Wording // only the lines the host changed
 }
 
 export const DUMMY_EVENTS: DawatEvent[] = [
@@ -88,6 +90,7 @@ export const DUMMY_EVENTS: DawatEvent[] = [
     hostName: 'রহমান পরিবার',
     templateContent: { galleryImages: [] },
     language: 'bn',
+    wording: { greeting: 'আসসালামু আলাইকুম' },
   },
   {
     id: 'evt_02',
@@ -159,6 +162,7 @@ export interface Template {
 
 export const TEMPLATES: Template[] = [
   // Animated, in Bangla or English
+  { id: 'salam',        name: 'Golden Calligraphy', nameBn: 'সোনালি ক্যালিগ্রাফি', animated: true, category: 'wedding', isPremium: false, primaryColor: '#17357C', accentColor: '#E9B44C', defaultCover: null },
   { id: 'holud',        name: 'Marigold Curtain', nameBn: 'গাঁদার পর্দা',   animated: true, category: 'wedding',    isPremium: false, primaryColor: '#D81B72', accentColor: '#FFC629', defaultCover: null },
   { id: 'nouka',        name: 'Sailing Boat',     nameBn: 'পালতোলা নৌকা', animated: true, category: 'wedding',    isPremium: true,  primaryColor: '#B3122D', accentColor: '#FFB52E', defaultCover: null },
   { id: 'nikah',        name: 'Star Lattice',     nameBn: 'তারার জালি',    animated: true, category: 'wedding',    isPremium: true,  primaryColor: '#0B5E4A', accentColor: '#E9B44C', defaultCover: null },

@@ -102,7 +102,7 @@ export default function ChandRaatScene({ open, words }: SceneProps) {
         </Piece>
       </Layer>
 
-      <OpenWords open={open} words={words} delay={2} size={46} className="text-[#FFF6DF]" nameClass="text-(--c-secondary)" style={{ top: u(92), width: u(236), left: u(14) }} />
+      <OpenWords open={open} words={words} delay={2} size={40} className="text-[#FFF6DF]" nameClass="text-(--c-secondary)" style={{ top: u(72), width: u(236), left: u(14) }} />
 
       <Layer align="top">
         {CLOUDS.map(([x, y, scale, drift, colour], i) => (

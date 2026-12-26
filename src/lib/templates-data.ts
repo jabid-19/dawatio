@@ -87,6 +87,11 @@ export interface TemplateProps {
 // Designs that open with a tap. Colours: bg is the main colour of the scene,
 // primary and surface colour the details below it.
 const ANIMATED_CONFIGS: TemplateConfig[] = ([
+  ['salam', 'Golden Calligraphy', 'wedding', false, 'A golden medallion blooms and a pen writes the salam', ['coupleNames', 'hostName', 'message'], [
+    { id: 1, label: 'Lapis', bg: '#14306E', surface: '#FFF9EA', primary: '#17357C', secondary: '#E9B44C', text: '#14224A', muted: '#5A6488' },
+    { id: 2, label: 'Emerald', bg: '#0A4A3A', surface: '#FBF7E6', primary: '#0B5B45', secondary: '#E9B44C', text: '#0A3328', muted: '#4F6A5E' },
+    { id: 3, label: 'Black', bg: '#1D1712', surface: '#FCF6E6', primary: '#7A4E0F', secondary: '#E9B44C', text: '#2A2017', muted: '#6E5F4C' },
+  ]],
   ['holud', 'Marigold Curtain', 'wedding', false, 'A curtain of marigolds parts on the holud stage', ['personName', 'hostName', 'message'], [
     { id: 1, label: 'Marigold', bg: '#FFC629', surface: '#FFF6D6', primary: '#C2185B', secondary: '#0F7B4F', text: '#4A0A2E', muted: '#7A4358' },
     { id: 2, label: 'Gamcha', bg: '#FF8A3D', surface: '#FFF1E2', primary: '#A3123F', secondary: '#0B6E7A', text: '#46101E', muted: '#7A4A40' },
