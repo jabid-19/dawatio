@@ -1,25 +1,26 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
-import { CalendarDays, PlusCircle, User, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { CalendarHeart, CirclePlus, User, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { AlponaBorder } from '@/components/landing/Alpona'
+import LanguageSwitch from '@/components/ui/LanguageSwitch'
 import { useAuth } from '@/lib/auth-context'
+import { useLanguage } from '@/lib/language-context'
 import { cn } from '@/lib/utils'
 
 const NAV_ITEMS = [
-  { label: 'Events', href: '/dashboard', icon: CalendarDays },
-  { label: 'Create New', href: '/dashboard/create', icon: PlusCircle },
-  { label: 'Account', href: '/dashboard/account', icon: User },
-]
+  { key: 'events', href: '/dashboard', icon: CalendarHeart },
+  { key: 'create', href: '/dashboard/create', icon: CirclePlus },
+  { key: 'account', href: '/dashboard/account', icon: User },
+] as const
 
-function UserAvatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' }) {
+const ROW = 'flex h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white'
+
+export function UserAvatar({ name, className }: { name: string; className?: string }) {
   const initials = name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
   return (
-    <div className={cn(
-      'rounded-full bg-accent text-white flex items-center justify-center font-bold shrink-0',
-      size === 'sm' ? 'w-7 h-7 text-[10px]' : 'w-8 h-8 text-xs'
-    )}>
+    <div className={cn('grid size-9 shrink-0 place-items-center rounded-full bg-marigold text-sm font-bold text-plum', className)}>
       {initials}
     </div>
   )
@@ -34,6 +35,9 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const pathname = usePathname()
   const router = useRouter()
   const { user, logout } = useAuth()
+  const { t } = useLanguage()
+
+  const isActive = (href: string) => (href === '/dashboard' ? pathname !== '/dashboard/create' && pathname !== '/dashboard/account' : pathname.startsWith(href))
 
   function handleLogout() {
     logout()
@@ -42,150 +46,71 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
 
   return (
     <>
-      {/* Desktop sidebar */}
-      <aside
-        className={cn(
-          'hidden md:flex flex-col fixed left-0 top-0 h-full bg-surface border-r border-border z-30',
-          'transition-[width] duration-300 ease-in-out overflow-hidden',
-          'shadow-(--shadow-float)',
-          collapsed ? 'w-[64px]' : 'w-[220px]'
-        )}
-      >
-        {/* Logo */}
-        <div className={cn(
-          'flex items-center shrink-0 h-14 py-16',
-          collapsed ? 'justify-center' : 'px-4'
-        )}>
-          {collapsed ? (
-            <Link href="/" className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center shrink-0 hover:opacity-80 transition-opacity duration-150">
-              <span className="text-white text-sm font-bold leading-none">D</span>
-            </Link>
-          ) : (
-            <Link href="/" className="flex items-center hover:opacity-80 transition-opacity duration-150 py-16" >
-              <Image
-                src="/logo.png"
-                alt="Dawatio"
-                width={80}
-                height={26}
-                className="object-contain"
-              />
-            </Link>
-          )}
-        </div>
+      {/* Computer: menu on the left */}
+      <aside className="fixed left-0 top-0 z-30 hidden h-full w-(--menu-w) flex-col overflow-hidden bg-plum text-white transition-[width] duration-300 ease-in-out md:flex">
+        <Link href="/" aria-label={t.dash.home} className="mx-auto my-5 block">
+          <img src="/logo.png" alt="Dawatio" className={cn('rounded-full bg-white', collapsed ? 'size-10' : 'size-20')} />
+        </Link>
+        <AlponaBorder className="shrink-0 text-white/25" />
 
-        {/* Nav */}
-        <nav className="flex-1 p-2 overflow-y-auto">
-         
-          <div className="space-y-0.5">
-            {NAV_ITEMS.map(({ label, href, icon: Icon }) => {
-              const active = href === '/dashboard'
-                ? pathname === '/dashboard'
-                : pathname.startsWith(href)
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  title={collapsed ? label : undefined}
-                  className={cn(
-                    'flex items-center rounded-lg text-sm font-medium transition-colors duration-150',
-                    collapsed ? 'justify-center p-2 mx-auto w-fit' : 'gap-3 px-3 py-2',
-                    active
-                      ? 'bg-accent-light text-accent [box-shadow:inset_3px_0_0_#C9622F]'
-                      : 'text-ink-muted hover:bg-cream hover:text-ink'
-                  )}
-                >
-                  <Icon className="w-[18px] h-[18px] shrink-0" />
-                  {!collapsed && <span className="truncate">{label}</span>}
-                </Link>
-              )
-            })}
-          </div>
+        <nav className="flex-1 space-y-1 overflow-y-auto p-2 pt-4">
+          {NAV_ITEMS.map(({ key, href, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              title={collapsed ? t.dash.nav[key] : undefined}
+              aria-current={isActive(href) ? 'page' : undefined}
+              className={cn(ROW, isActive(href) && 'bg-marigold text-plum hover:bg-marigold hover:text-plum')}
+            >
+              <Icon className="size-5 shrink-0" aria-hidden="true" />
+              <span className={cn('truncate', collapsed && 'sr-only')}>{t.dash.nav[key]}</span>
+            </Link>
+          ))}
         </nav>
 
-        {/* Bottom section */}
-        <div className="border-t border-border p-2 space-y-1 shrink-0">
-          {/* User card */}
+        <div className="space-y-1 p-2">
           {user && (
-            collapsed ? (
-              <div className="flex justify-center py-1.5" title={user.name}>
-                <UserAvatar name={user.name} size="sm" />
-              </div>
-            ) : (
-              <div className="mx-1 mb-1 flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-cream border border-border">
-                <UserAvatar name={user.name} />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-ink truncate leading-tight">{user.name}</p>
-                  <p className="text-[11px] text-ink-muted truncate leading-tight">{user.email}</p>
+            <div className="flex items-center gap-2.5 px-1.5 py-2" title={collapsed ? user.name : undefined}>
+              <UserAvatar name={user.name} />
+              {!collapsed && (
+                <div className="min-w-0">
+                  <p className="truncate font-medium leading-tight">{user.name}</p>
+                  <p className="truncate text-sm text-white/70">{user.email}</p>
                 </div>
-              </div>
-            )
-          )}
-
-          {/* Logout */}
-          <div className="border-t border-border pt-1 mt-1">
-            <button
-              onClick={handleLogout}
-              title={collapsed ? 'Log out' : undefined}
-              className={cn(
-                'flex items-center w-full rounded-lg text-sm font-medium transition-colors duration-150 cursor-pointer',
-                'text-ink-muted hover:bg-red-50 hover:text-danger',
-                collapsed ? 'justify-center p-2' : 'gap-3 px-3 py-2'
               )}
-            >
-              <LogOut className="w-[18px] h-[18px] shrink-0" />
-              {!collapsed && <span className="truncate">Log out</span>}
-            </button>
-          </div>
-
-          {/* Collapse toggle */}
-          <button
-            onClick={onToggle}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className={cn(
-              'flex items-center w-full rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer',
-              'text-ink-light hover:bg-cream hover:text-ink-muted',
-              collapsed ? 'justify-center p-2' : 'gap-3 px-3 py-2'
-            )}
-          >
-            <span className="transition-transform duration-300">
-              {collapsed
-                ? <PanelLeftOpen className="w-[16px] h-[16px] shrink-0" />
-                : <PanelLeftClose className="w-[16px] h-[16px] shrink-0" />
-              }
-            </span>
-            {!collapsed && <span className="text-[11px]">Collapse</span>}
+            </div>
+          )}
+          <LanguageSwitch iconOnly={collapsed} className={ROW} />
+          <button type="button" onClick={handleLogout} title={collapsed ? t.dash.logout : undefined} className={ROW}>
+            <LogOut className="size-5 shrink-0" aria-hidden="true" />
+            <span className={cn('truncate', collapsed && 'sr-only')}>{t.dash.logout}</span>
+          </button>
+          <button type="button" onClick={onToggle} title={collapsed ? t.dash.expand : undefined} className={ROW}>
+            {collapsed ? <PanelLeftOpen className="size-5 shrink-0" aria-hidden="true" /> : <PanelLeftClose className="size-5 shrink-0" aria-hidden="true" />}
+            <span className={cn('truncate', collapsed && 'sr-only')}>{collapsed ? t.dash.expand : t.dash.collapse}</span>
           </button>
         </div>
       </aside>
 
-      {/* Mobile top bar */}
-      <header className="md:hidden fixed top-0 left-0 right-0 bg-surface border-b border-border z-30 px-4 h-14 flex items-center justify-between shadow-(--shadow-card)">
-        <Link href="/" className="inline-flex items-center justify-center bg-accent rounded-lg px-3 py-1.5 hover:opacity-80 transition-opacity duration-150">
-          <Image src="/logo.png" alt="Dawatio" width={70} height={24} style={{ objectFit: 'contain' }} />
+      {/* Phone: bar at the top, menu at the bottom */}
+      <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between bg-plum px-4 text-white md:hidden">
+        <Link href="/" aria-label={t.dash.home}>
+          <img src="/logo.png" alt="Dawatio" className="size-10 rounded-full bg-white" />
         </Link>
-        {user && <UserAvatar name={user.name} />}
+        <LanguageSwitch className="hover:bg-white/10" />
       </header>
-
-      {/* Mobile bottom nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-surface border-t border-border z-30 flex shadow-(--shadow-float)">
-        {NAV_ITEMS.map(({ label, href, icon: Icon }) => {
-          const active = href === '/dashboard'
-            ? pathname === '/dashboard'
-            : pathname.startsWith(href)
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={cn(
-                'flex-1 flex flex-col items-center justify-center gap-1 py-2 text-[10px] font-medium transition-colors duration-150',
-                active ? 'text-accent' : 'text-ink-muted'
-              )}
-            >
-              <Icon className="w-5 h-5" />
-              {label}
-            </Link>
-          )
-        })}
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+        {NAV_ITEMS.map(({ key, href, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={isActive(href) ? 'page' : undefined}
+            className={cn('flex h-16 flex-1 flex-col items-center justify-center gap-0.5 text-sm font-medium', isActive(href) ? 'text-accent' : 'text-ink-muted')}
+          >
+            <Icon className="size-5" aria-hidden="true" />
+            {t.dash.nav[key]}
+          </Link>
+        ))}
       </nav>
     </>
   )

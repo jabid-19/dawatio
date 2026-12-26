@@ -8,55 +8,35 @@ import { getAllEvents } from '@/lib/events-store'
 import { DawatEvent } from '@/lib/dummy-data'
 import EventCard from '@/components/dashboard/EventCard'
 import EmptyState from '@/components/dashboard/EmptyState'
-import Button from '@/components/ui/Button'
+import { buttonClass } from '@/components/ui/Button'
+import { useLanguage } from '@/lib/language-context'
 import { stagger, fadeUp } from '@/lib/motion'
 
 export default function DashboardPage() {
-  const [events, setEvents] = useState<DawatEvent[]>([])
-  const [loading, setLoading] = useState(true)
+  const { t } = useLanguage()
+  const [events, setEvents] = useState<DawatEvent[] | null>(null)
 
   useEffect(() => {
     setEvents(getAllEvents())
-    setLoading(false)
   }, [])
 
+  if (!events) return null
+
   return (
-    <div className="p-6 lg:p-8 w-full">
-      <div className="flex items-center justify-between mb-8">
-        <motion.h1
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-2xl font-bold text-ink"
-          style={{ fontFamily: 'var(--font-playfair)' }}
-        >
-          Your Events
-        </motion.h1>
-        <Link href="/dashboard/create">
-          <Button size="sm" className="gap-2">
-            <Plus className="w-4 h-4" />
-            Create New
-          </Button>
+    <div className="p-5 lg:p-8">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-festive text-3xl font-bold">{t.dash.nav.events}</h1>
+        <Link href="/dashboard/create" className={buttonClass()}>
+          <Plus className="size-5" aria-hidden="true" />
+          {t.dash.nav.create}
         </Link>
       </div>
 
-      {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1, 2].map((i) => (
-            <div key={i} className="bg-surface rounded-2xl overflow-hidden border border-border animate-pulse">
-              <div className="h-32 bg-border" />
-              <div className="p-4 space-y-3">
-                <div className="h-4 bg-border rounded w-3/4" />
-                <div className="h-3 bg-border rounded w-1/2" />
-                <div className="h-3 bg-border rounded w-2/3" />
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : events.length === 0 ? (
+      {events.length === 0 ? (
         <EmptyState />
       ) : (
         <motion.div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+          className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-5"
           initial="hidden"
           animate="visible"
           variants={{ visible: { transition: stagger } }}

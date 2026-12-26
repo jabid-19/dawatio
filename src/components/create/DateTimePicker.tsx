@@ -4,7 +4,9 @@ import { useState, useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react'
 import { formatHijriDate } from '@/lib/useHijriDate'
-import { easeOut, scaleIn } from '@/lib/motion'
+import { MONTHS, digits, longDate } from '@/lib/i18n/invite'
+import { useLanguage } from '@/lib/language-context'
+import { scaleIn } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 interface DateTimePickerProps {
@@ -12,20 +14,6 @@ interface DateTimePickerProps {
   onChange: (date: string) => void
   label?: string
   className?: string
-}
-
-const DAYS_OF_WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-]
-
-function formatDisplayDate(dateString: string): string {
-  if (!dateString) return ''
-  const parsed = new Date(dateString)
-  if (isNaN(parsed.getTime())) return ''
-  const d = new Date(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate())
-  return `${d.getDate()} ${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`
 }
 
 function toYMD(date: Date): string {
@@ -72,6 +60,7 @@ export default function DateTimePicker({
   label,
   className,
 }: DateTimePickerProps) {
+  const { t, lang } = useLanguage()
   const [open, setOpen] = useState(false)
   const [viewMonth, setViewMonth] = useState<Date>(() => {
     if (value) {
@@ -101,8 +90,8 @@ export default function DateTimePicker({
   const today = new Date()
   const todayYMD = toYMD(today)
 
-  const displayDate = formatDisplayDate(value)
-  const hijri = formatHijriDate(value)
+  const displayDate = longDate(value, lang)
+  const hijri = formatHijriDate(value, lang)
 
   function prevMonth() {
     setViewMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1))
@@ -122,7 +111,7 @@ export default function DateTimePicker({
   return (
     <div ref={containerRef} className={cn('relative', className)}>
       {label && (
-        <label className="block text-sm font-medium text-ink mb-1.5">{label}</label>
+        <label className="block font-medium text-ink mb-1.5">{label}</label>
       )}
 
       {/* Trigger button */}
@@ -130,7 +119,7 @@ export default function DateTimePicker({
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         className={cn(
-          'w-full flex items-center gap-3 rounded-xl border border-border bg-surface px-4 h-11 text-left',
+          'w-full flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-2 min-h-12 text-left cursor-pointer',
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:border-accent',
           'transition-colors',
           open && 'ring-2 ring-accent border-accent'
@@ -140,13 +129,13 @@ export default function DateTimePicker({
         <div className="flex-1 min-w-0">
           {displayDate ? (
             <>
-              <span className="text-sm text-ink">{displayDate}</span>
+              <span className="text-ink">{displayDate}</span>
               {hijri && (
-                <span className="block text-xs text-ink-muted leading-tight">{hijri}</span>
+                <span className="block text-sm text-ink-muted leading-tight">{hijri}</span>
               )}
             </>
           ) : (
-            <span className="text-sm text-ink-light">Select date</span>
+            <span className="text-ink-light">{t.create.pickDate}</span>
           )}
         </div>
       </button>
@@ -169,18 +158,18 @@ export default function DateTimePicker({
                 type="button"
                 onClick={prevMonth}
                 className="p-2.5 min-h-[44px] min-w-[44px] rounded-lg hover:bg-cream text-ink-muted hover:text-ink transition-colors"
-                aria-label="Previous month"
+                aria-label={t.create.prevMonth}
               >
                 <ChevronLeft size={16} />
               </button>
-              <span className="text-sm font-semibold text-ink">
-                {MONTH_NAMES[viewMonth.getMonth()]} {viewMonth.getFullYear()}
+              <span className="font-festive text-lg font-bold text-ink">
+                {MONTHS[lang][viewMonth.getMonth()]} {digits(viewMonth.getFullYear(), lang)}
               </span>
               <button
                 type="button"
                 onClick={nextMonth}
                 className="p-2.5 min-h-[44px] min-w-[44px] rounded-lg hover:bg-cream text-ink-muted hover:text-ink transition-colors"
-                aria-label="Next month"
+                aria-label={t.create.nextMonth}
               >
                 <ChevronRight size={16} />
               </button>
@@ -190,8 +179,8 @@ export default function DateTimePicker({
             <div className="p-3">
               {/* Day of week headers */}
               <div className="grid grid-cols-7 mb-1">
-                {DAYS_OF_WEEK.map((dow) => (
-                  <div key={dow} className="text-xs text-ink-muted text-center py-1">
+                {t.create.weekdays.map((dow) => (
+                  <div key={dow} className="text-sm text-ink-muted text-center py-1">
                     {dow}
                   </div>
                 ))}
@@ -210,7 +199,7 @@ export default function DateTimePicker({
                       type="button"
                       onClick={() => selectDate(date)}
                       className={cn(
-                        'w-11 h-11 rounded-full flex items-center justify-center text-sm cursor-pointer mx-auto transition-colors',
+                        'size-11 rounded-full flex items-center justify-center cursor-pointer mx-auto transition-colors',
                         isSelected
                           ? 'bg-accent text-white'
                           : isCurrentMonth
@@ -218,10 +207,10 @@ export default function DateTimePicker({
                           : 'text-ink-light hover:bg-accent-light',
                         isToday && !isSelected && 'ring-1 ring-accent/40'
                       )}
-                      aria-label={date.toLocaleDateString()}
+                      aria-label={longDate(ymd, lang)}
                       aria-pressed={isSelected}
                     >
-                      {date.getDate()}
+                      {digits(date.getDate(), lang)}
                     </button>
                   )
                 })}

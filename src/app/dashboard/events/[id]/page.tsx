@@ -1,143 +1,96 @@
 'use client'
 
 import { use, useEffect, useState } from 'react'
-import { motion } from 'motion/react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Calendar, Users, Clock, ChevronRight, Pencil, Share2, UserCheck } from 'lucide-react'
-import { getEventForEdit } from '@/lib/events-store'
-import { DUMMY_RSVPS } from '@/lib/dummy-data'
-import { DawatEvent } from '@/lib/dummy-data'
-import { daysUntil, formatDate } from '@/lib/utils'
-import Badge from '@/components/ui/Badge'
-import { stagger, fadeUp } from '@/lib/motion'
+import { ArrowLeft, Eye, Pencil, Send } from 'lucide-react'
+import InviteThumb from '@/components/dashboard/InviteThumb'
+import ReplyList from '@/components/dashboard/ReplyList'
+import { daysLabel } from '@/components/dashboard/EventCard'
+import { buttonClass } from '@/components/ui/Button'
+import { DawatEvent, PLAN_ORDER } from '@/lib/dummy-data'
+import { countPeople, getEventById, getRsvps } from '@/lib/events-store'
+import { ceremonyName, inviteTime, longDate } from '@/lib/i18n/invite'
+import { useLanguage } from '@/lib/language-context'
 
 export default function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
-  const [event, setEvent] = useState<DawatEvent | null>(null)
+  const { t, lang, num } = useLanguage()
+  const [event, setEvent] = useState<DawatEvent | null | undefined>(undefined)
 
   useEffect(() => {
-    const e = getEventForEdit(id)
-    if (!e) notFound()
-    else setEvent(e)
+    setEvent(getEventById(id) ?? null)
   }, [id])
 
-  if (!event) return null
+  if (event === undefined) return null
+  if (event === null) notFound()
 
-  const days = daysUntil(event.eventDate)
-  const rsvps = event.id === 'evt_01' ? DUMMY_RSVPS : []
-  const attending = rsvps.filter((r) => r.attending).length
+  const href = `/dashboard/events/${id}`
+  const replies = getRsvps(id)
   const stats = [
-    { label: 'Total Guests', value: event.guestCount, icon: Users },
-    { label: 'RSVPs', value: `${event.rsvpCount}`, icon: UserCheck },
-    { label: 'Days to Event', value: days > 0 ? days : 'Passed', icon: Clock },
-    { label: 'Plan', value: event.plan.charAt(0).toUpperCase() + event.plan.slice(1), icon: Calendar },
+    { label: t.dash.stats.replies, value: replies.length },
+    { label: t.dash.stats.people, value: countPeople(replies) },
+    { label: t.dash.stats.no, value: replies.filter((r) => !r.attending).length },
   ]
 
   return (
-    <div className="p-6 lg:p-8 max-w-4xl">
-      <motion.div
-        initial="hidden"
-        animate="visible"
-        variants={{ visible: { transition: stagger } }}
-      >
-        {/* Header */}
-        <motion.div variants={fadeUp} className="flex items-start justify-between gap-4 mb-8">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <Badge variant={event.status === 'published' ? 'success' : 'muted'}>
-                {event.status === 'published' ? 'Published' : 'Draft'}
-              </Badge>
-              <Badge variant="muted" className="capitalize">{event.type}</Badge>
-            </div>
-            <h1 className="text-2xl font-bold text-ink" style={{ fontFamily: 'var(--font-playfair)' }}>
-              {event.title}
-            </h1>
-            <p className="text-ink-muted text-sm mt-1">{formatDate(event.eventDate)}</p>
+    <div className="max-w-4xl p-5 lg:p-8">
+      <Link href="/dashboard" className="mb-4 inline-flex min-h-11 items-center gap-2 text-ink-muted hover:text-ink">
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        {t.dash.nav.events}
+      </Link>
+
+      <div className="flex flex-col gap-6 sm:flex-row">
+        <InviteThumb event={event} className="w-40 rounded-3xl" />
+        <div className="flex min-w-0 flex-col items-start">
+          <p className="text-ink-muted">
+            {t.templates.categories[event.type]}, {t.dash.plan(t.pricing.plans[PLAN_ORDER[event.plan]])}
+          </p>
+          <h1 className="font-festive text-3xl font-bold leading-normal sm:text-4xl sm:leading-normal">{event.title}</h1>
+          <p className="mt-1 text-lg">
+            {longDate(event.eventDate, lang)}, <span className="font-semibold text-accent">{daysLabel(event.eventDate, t, num)}</span>
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3 sm:mt-auto">
+            <Link href={`${href}/share`} className={buttonClass()}><Send className="size-4" aria-hidden="true" />{t.dash.sharePage.title}</Link>
+            <Link href={`${href}/edit`} className={buttonClass({ variant: 'outline' })}><Pencil className="size-4" aria-hidden="true" />{t.dash.edit}</Link>
+            <Link href={`/i/${event.slug}`} target="_blank" className={buttonClass({ variant: 'outline' })}><Eye className="size-4" aria-hidden="true" />{t.dash.view}</Link>
           </div>
-        </motion.div>
+        </div>
+      </div>
 
-        {/* Stats */}
-        <motion.div variants={fadeUp} className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          {stats.map(({ label, value, icon: Icon }) => (
-            <div key={label} className="bg-surface rounded-2xl p-4 border border-border shadow-[var(--shadow-card)]">
-              <div className="flex items-center gap-2 mb-2">
-                <Icon className="w-4 h-4 text-accent" />
-                <p className="text-xs text-ink-muted">{label}</p>
+      <dl className="mt-8 grid grid-cols-3 divide-x divide-border rounded-3xl border border-border bg-surface text-center">
+        {stats.map(({ label, value }) => (
+          <div key={label} className="flex flex-col-reverse px-2 py-4">
+            <dt className="text-ink-muted">{label}</dt>
+            <dd className="font-festive text-3xl font-bold">{num(value)}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <h2 className="mb-3 mt-10 font-festive text-2xl font-bold">{t.dash.schedule}</h2>
+      <ul className="divide-y divide-border rounded-3xl border border-border bg-surface">
+        {event.subEvents.map((item) => {
+          const people = countPeople(replies.filter((r) => r.subEventIds.includes(item.id)))
+          return (
+            <li key={item.id} className="flex items-start justify-between gap-4 px-5 py-4">
+              <div className="min-w-0">
+                <p className="font-festive text-lg font-bold">{ceremonyName(item.name, lang)}</p>
+                <p>{longDate(item.date || event.eventDate, lang)}, {inviteTime(item.time, lang)}</p>
+                {item.venue && <p className="text-ink-muted">{item.venue}</p>}
               </div>
-              <p className="text-xl font-bold text-ink">{value}</p>
-            </div>
-          ))}
-        </motion.div>
+              {people > 0 && <p className="shrink-0 font-semibold">{t.dash.people(num(people))}</p>}
+            </li>
+          )
+        })}
+      </ul>
 
-        {/* Sub-events */}
-        {event.subEvents.length > 0 && (
-          <motion.div variants={fadeUp} className="mb-8">
-            <h2 className="text-lg font-semibold text-ink mb-4">Event Schedule</h2>
-            <div className="space-y-3">
-              {event.subEvents.map((se) => (
-                <div key={se.id} className="bg-surface rounded-xl border border-border p-4 flex items-start gap-4">
-                  <div className="w-2 h-2 rounded-full bg-accent mt-2 shrink-0" />
-                  <div>
-                    <p className="font-semibold text-ink text-sm">{se.name}</p>
-                    <p className="text-xs text-ink-muted">{formatDate(se.date)} · {se.time}</p>
-                    <p className="text-xs text-ink-muted">{se.venue}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </motion.div>
+      <div className="mb-3 mt-10 flex items-center justify-between gap-4">
+        <h2 className="font-festive text-2xl font-bold">{t.dash.latest}</h2>
+        {replies.length > 3 && (
+          <Link href={`${href}/guests`} className="flex min-h-11 items-center font-semibold text-accent underline underline-offset-4">{t.dash.seeAll}</Link>
         )}
-
-        {/* Recent RSVPs */}
-        {rsvps.length > 0 && (
-          <motion.div variants={fadeUp} className="mb-8">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-ink">Recent RSVPs</h2>
-              <Link href={`/dashboard/events/${id}/guests`} className="text-sm text-accent hover:text-accent-hover font-medium flex items-center gap-1">
-                View all <ChevronRight className="w-4 h-4" />
-              </Link>
-            </div>
-            <div className="space-y-2">
-              {rsvps.slice(0, 5).map((r) => (
-                <div key={r.id} className="bg-surface rounded-xl border border-border p-3 flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-accent-light flex items-center justify-center text-xs font-bold text-accent">
-                    {r.name.charAt(0)}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-ink truncate">{r.name}</p>
-                    <p className="text-xs text-ink-muted">{r.phone}</p>
-                  </div>
-                  <Badge variant={r.attending ? 'success' : 'danger'}>
-                    {r.attending ? 'Attending' : 'Declined'}
-                  </Badge>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        )}
-
-        {/* Quick links */}
-        <motion.div variants={fadeUp} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {[
-            { label: 'Edit Details', href: `/dashboard/events/${id}/edit`, icon: Pencil, desc: 'Update event info & template' },
-            { label: 'Manage Guests', href: `/dashboard/events/${id}/guests`, icon: Users, desc: 'View RSVPs & attendance' },
-            { label: 'Share Invite', href: `/dashboard/events/${id}/share`, icon: Share2, desc: 'Copy link, QR code & more' },
-          ].map(({ label, href, icon: Icon, desc }) => (
-            <Link
-              key={href}
-              href={href}
-              className="bg-surface rounded-2xl border border-border p-5 hover:border-accent hover:shadow-[var(--shadow-card)] transition-all group"
-            >
-              <div className="w-10 h-10 rounded-xl bg-accent-light flex items-center justify-center mb-3 group-hover:bg-accent transition-colors">
-                <Icon className="w-5 h-5 text-accent group-hover:text-white transition-colors" />
-              </div>
-              <p className="font-semibold text-ink text-sm">{label}</p>
-              <p className="text-xs text-ink-muted mt-1">{desc}</p>
-            </Link>
-          ))}
-        </motion.div>
-      </motion.div>
+      </div>
+      <ReplyList event={event} replies={replies.slice(0, 3)} />
     </div>
   )
 }

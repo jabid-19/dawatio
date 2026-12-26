@@ -1,102 +1,53 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-import { Eye, ChevronRight, X } from 'lucide-react'
-import { TemplateRenderer } from '@/lib/template-utils'
-import { LivePreview, formToEvent } from './LivePreview'
-import type { CreateFormState } from './LivePreview'
+import { ChevronRight, X } from 'lucide-react'
+import InviteThumb from '@/components/dashboard/InviteThumb'
+import type { DawatEvent } from '@/lib/dummy-data'
+import { useLanguage } from '@/lib/language-context'
 import { spring } from '@/lib/motion'
+import { LivePreview } from './LivePreview'
 
-interface StickyPreviewMobileProps {
-  form: CreateFormState
-  className?: string
-}
-
-export function StickyPreviewMobile({ form, className }: StickyPreviewMobileProps) {
+// On phones the preview is a strip above the form that opens full screen.
+export function StickyPreviewMobile({ event }: { event: DawatEvent }) {
+  const { t } = useLanguage()
   const [open, setOpen] = useState(false)
-
-  const displayTitle = form.title || 'Your event'
-  const templateName = form.template
-    ? form.template.charAt(0).toUpperCase() + form.template.slice(1)
-    : 'Default'
-
-  const previewEvent = useMemo(() => formToEvent(form), [form])
+  const title = event.title || t.create.untitled
 
   return (
     <>
-      {/* Sticky strip */}
-      <div
-        className={`sticky top-0 z-30 bg-cream/95 backdrop-blur-sm border-b border-border py-3 px-4 lg:hidden ${className ?? ''}`}
-      >
-        <div
-          onClick={() => setOpen(true)}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => e.key === 'Enter' && setOpen(true)}
-          className="flex items-center gap-3 w-full cursor-pointer"
-          aria-label="Open live preview"
-        >
-          {/* Mini thumbnail */}
-          <div className="w-16 h-20 rounded-xl overflow-hidden relative shrink-0 bg-white ring-1 ring-black/5">
-            <div
-              className="pointer-events-none select-none"
-              style={{
-                transform: 'scale(0.41)',
-                transformOrigin: 'top left',
-                width: '383px',
-                position: 'absolute',
-                top: 0,
-                left: 0,
-              }}
-            >
-              <TemplateRenderer event={previewEvent} disableEffects />
-            </div>
-          </div>
-
-          {/* Info */}
-          <div className="flex-1 min-w-0 text-left">
-            <p className="text-sm font-semibold text-ink truncate">{displayTitle}</p>
-            <p className="text-xs text-ink-muted mt-0.5">{templateName}</p>
-            <p className="flex items-center gap-1 text-xs text-ink-light mt-1">
-              <Eye className="w-3 h-3" />
-              Tap to preview
-            </p>
-          </div>
-
-          {/* Right chevron */}
-          <ChevronRight className="w-4 h-4 text-ink-muted shrink-0" />
+      <div className="sticky top-14 z-20 -mx-5 flex items-center gap-3 border-b border-border bg-cream px-5 py-2.5 md:top-0 lg:hidden">
+        <InviteThumb event={{ ...event, title }} scale={0.12} className="w-11 rounded-lg" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-semibold">{title}</p>
+          <p className="text-sm text-ink-muted">{t.create.openPreview}</p>
         </div>
+        <ChevronRight className="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
+        <button type="button" onClick={() => setOpen(true)} aria-label={t.create.openPreview} className="absolute inset-0 cursor-pointer" />
       </div>
 
-      {/* Fullscreen preview sheet */}
       <AnimatePresence>
         {open && (
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.create.preview}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={spring}
-            className="fixed inset-0 z-50 flex flex-col bg-cream"
+            className="fixed inset-0 z-50 overflow-y-auto bg-cream px-5 pb-8 lg:hidden"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
-              <button
-                onClick={() => setOpen(false)}
-                aria-label="Close preview"
-                className="p-3 rounded-full hover:bg-surface transition-colors"
-              >
-                <X className="w-5 h-5 text-ink" />
-              </button>
-              <span className="text-sm font-semibold text-ink">Preview</span>
-              {/* Spacer to center title */}
-              <div className="w-9" />
-            </div>
-
-            {/* Body */}
-            <div className="flex-1 overflow-y-auto">
-              <LivePreview form={form} className="mx-auto px-4 py-6 w-full max-w-sm" />
-            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label={t.templates.close}
+              className="my-2 ml-auto grid size-12 cursor-pointer place-items-center rounded-full bg-surface"
+            >
+              <X className="size-5" />
+            </button>
+            <LivePreview event={event} />
           </motion.div>
         )}
       </AnimatePresence>

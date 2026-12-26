@@ -1,19 +1,31 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #FAF8F4;
+  /* Used by the login and logged-in pages */
+  --color-cream: #FBF6F9;
   --color-surface: #FFFFFF;
-  --color-ink: #3D3A36;
-  --color-ink-muted: #6B6560;
-  --color-ink-light: #B5B0AA;
-  --color-border: #E8E4DF;
-  --color-accent: #C9622F;
-  --color-accent-hover: #B05525;
-  --color-accent-light: #F5E8E0;
-  --color-gold: #D4A853;
+  --color-ink: #3B0F2E;
+  --color-ink-muted: #6E4F63;
+  --color-ink-light: #866C7C;
+  --color-border: #EADFE7;
+  --color-accent: #C8102E;
+  --color-accent-hover: #A00C24;
+  --color-accent-light: #FDE9EC;
+  --color-gold: #F7A81B;
   --color-success: #3D7A5A;
   --color-danger: #C03B3B;
 
+  /* Celebration colours, one for each occasion */
+  --color-marigold: #F7A81B;
+  --color-alta: #C8102E;
+  --color-paan: #0F7B4F;
+  --color-rani: #D81B72;
+  --color-peacock: #0B5C8A;
+  --color-plum: #3B0F2E;
+  --color-plum-muted: #6E4F63;
+
+  --font-festive: var(--font-anek-bangla);
+  --font-reading: var(--font-hind-siliguri);
   --font-display: var(--font-playfair);
   --font-body: var(--font-dm-sans);
   --font-mono: var(--font-dm-mono);
@@ -21,6 +33,72 @@
   --shadow-card: 0 1px 3px rgba(26,23,20,0.06), 0 4px 16px rgba(26,23,20,0.04);
   --shadow-float: 0 8px 32px rgba(26,23,20,0.12);
   --shadow-modal: 0 24px 64px rgba(26,23,20,0.18);
+
+  /* Home page: the alpona spreads, the tray lands and fills, then the invitation unfolds.
+     Each one ends in its normal state, so turning animation off leaves the finished picture. */
+  --animate-alpona: alpona-spread 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-dala: dala-land 0.7s cubic-bezier(0.3, 1.3, 0.5, 1) 0.3s both;
+  --animate-dala-item: dala-item 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  --animate-card-rise: card-rise 1s cubic-bezier(0.3, 1.1, 0.4, 1) 2.4s both;
+  --animate-card-unfold: card-unfold 1s cubic-bezier(0.3, 0.9, 0.3, 1) 2.4s both;
+  --animate-strip: strip 45s linear infinite;
+
+  @keyframes alpona-spread {
+    from { clip-path: circle(0%); transform: rotate(-25deg); }
+    to { clip-path: circle(75%); }
+  }
+  @keyframes dala-land {
+    from { opacity: 0; transform: scale(1.45) rotate(14deg); }
+  }
+  @keyframes dala-item {
+    from { transform: scale(0) rotate(-50deg); }
+  }
+  @keyframes card-rise {
+    from { transform: translateY(25%) scale(0.82); }
+  }
+  @keyframes card-unfold {
+    from { transform: rotateX(180deg); }
+  }
+  @keyframes strip {
+    to { transform: translateX(-50%); }
+  }
+
+  /* Animated invitations: small movements that go on after one has opened */
+  --animate-invite-in: invite-in 0.5s ease-out;
+  --animate-invite-tap: invite-tap 1.6s ease-in-out infinite;
+  --animate-invite-fall: invite-fall 9s linear infinite;
+  --animate-invite-bob: invite-bob 4.5s ease-in-out infinite;
+  --animate-invite-sway: invite-sway 6s ease-in-out infinite;
+  --animate-invite-drift: invite-drift 16s ease-in-out infinite;
+  --animate-invite-wave: invite-wave 6s linear infinite;
+  --animate-invite-spin: invite-spin 90s linear infinite;
+
+  @keyframes invite-in {
+    from { opacity: 0; }
+  }
+  @keyframes invite-tap {
+    50% { transform: scale(1.07); }
+  }
+  @keyframes invite-fall {
+    from { transform: translate3d(0, -8cqh, 0); }
+    to { transform: translate3d(var(--drift), 108cqh, 0) rotate(520deg); }
+  }
+  @keyframes invite-bob {
+    50% { transform: translateY(calc(var(--u) * -6)) rotate(1.2deg); }
+  }
+  @keyframes invite-sway {
+    from, to { transform: rotate(-1.8deg); }
+    50% { transform: rotate(1.8deg); }
+  }
+  @keyframes invite-drift {
+    50% { transform: translateX(calc(var(--u) * 22)); }
+  }
+  @keyframes invite-wave {
+    to { transform: translateX(calc(var(--u) * -40)); }
+  }
+  @keyframes invite-spin {
+    to { transform: rotate(360deg); }
+  }
 }
 
 @layer base {
@@ -51,5 +129,27 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-playfair, 'Playfair Display', serif);
+  }
+}
+
+/* Every invitation opens into a finished picture, so movement can be switched off safely. */
+.invite {
+  font-synthesis: none;
+}
+.invite-still * {
+  animation: none !important;
+  transition: none !important;
+}
+.invite-still .animate-invite-fall {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .invite * {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .invite .animate-invite-fall {
+    display: none;
   }
 }

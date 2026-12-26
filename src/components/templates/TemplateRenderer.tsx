@@ -4,6 +4,7 @@ import type { DawatEvent } from '@/lib/dummy-data'
 import type { TemplateProps, RSVPFormData } from '@/lib/templates-data'
 import { TEMPLATE_CONFIGS } from '@/lib/templates-data'
 import { resolveContent } from '@/lib/template-content'
+import AnimatedInvite, { isAnimated, type PlayMode } from './animated/AnimatedInvite'
 
 // ─── Wedding ──────────────────────────────────────────────────────────────────
 import BloomTemplate from './wedding/BloomTemplate'
@@ -82,16 +83,25 @@ function toTemplateEvent(event: DawatEvent): TemplateProps['event'] {
 interface TemplateRendererProps {
   event: DawatEvent
   disableEffects?: boolean
+  // How an animated design opens. Other designs ignore it.
+  play?: PlayMode
+  // The guest this link was sent to. Animated designs greet them by name.
+  guest?: string
+  // Only the public page keeps replies. Previews leave this out.
+  onRsvpSubmit?: (data: RSVPFormData) => void
 }
 
-export default function TemplateRenderer({ event, disableEffects }: TemplateRendererProps) {
+export default function TemplateRenderer({ event, disableEffects, play = disableEffects ? 'still' : 'tap', guest, onRsvpSubmit = () => {} }: TemplateRendererProps) {
   const templateEvent = toTemplateEvent(event)
   const branding = { showDawatBranding: event.plan === 'free' }
-  const onRsvpSubmit = (_data: RSVPFormData) => {}
 
   const config = TEMPLATE_CONFIGS.find((t) => t.id === event.template)
   const schemeIdx = (event.colorScheme ?? 1) - 1
   const resolvedColors = config?.colorSchemes?.[schemeIdx]
+
+  if (isAnimated(event.template)) {
+    return <AnimatedInvite event={event} colors={resolvedColors ?? config?.colorSchemes[0]} mode={play} guest={guest} onRsvpSubmit={onRsvpSubmit} />
+  }
 
   const props: TemplateProps = { event: templateEvent, branding, onRsvpSubmit, colors: resolvedColors, disableEffects }
 

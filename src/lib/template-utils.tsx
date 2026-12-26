@@ -1,6 +1,8 @@
 'use client'
 
-import { DawatEvent, Template, DUMMY_EVENTS } from '@/lib/dummy-data'
+import { DawatEvent, Template } from '@/lib/dummy-data'
+import { designText } from '@/lib/i18n/invite'
+import type { Lang } from '@/lib/i18n/bn'
 import NewTemplateRenderer from '@/components/templates/TemplateRenderer'
 
 // Re-export the new TemplateRenderer under the same name so all consumers work unchanged
@@ -15,12 +17,6 @@ const CATEGORY_EVENT_TYPE: Record<Template['category'], DawatEvent['type']> = {
   festive:    'festive',
   other:      'other',
   all:        'other',
-}
-
-// Base DUMMY_EVENTS indexed by type for fast lookup
-const BASE_EVENTS: Partial<Record<DawatEvent['type'], DawatEvent>> = {
-  wedding:  DUMMY_EVENTS[0],
-  birthday: DUMMY_EVENTS[1],
 }
 
 function makeSyntheticEvent(type: DawatEvent['type'], templateId: string): DawatEvent {
@@ -39,13 +35,13 @@ function makeSyntheticEvent(type: DawatEvent['type'], templateId: string): Dawat
     slug: `preview-${templateId}`,
     status: 'draft',
     plan: 'free',
-    createdAt: '2026-01-01',
-    eventDate: '2026-06-15',
-    expiresAt: '2026-09-15',
+    createdAt: '2027-01-01',
+    eventDate: '2027-06-15',
+    expiresAt: '2027-09-15',
     coverImage: null,
     subEvents: [
-      { id: 'se_p1', name: 'Main Event', date: '15 June 2026', time: '6:00 PM', venue: 'Grand Venue, Dhaka' },
-      { id: 'se_p2', name: 'After Party', date: '15 June 2026', time: '9:00 PM', venue: 'Rooftop Lounge, Dhaka' },
+      { id: 'se_p1', name: 'Main Event', date: '15 June 2027', time: '6:00 PM', venue: 'Grand Venue, Dhaka' },
+      { id: 'se_p2', name: 'After Party', date: '15 June 2027', time: '9:00 PM', venue: 'Rooftop Lounge, Dhaka' },
     ],
     rsvpCount: 0,
     guestCount: 100,
@@ -54,9 +50,26 @@ function makeSyntheticEvent(type: DawatEvent['type'], templateId: string): Dawat
   }
 }
 
-export function getPreviewEvent(template: Template): DawatEvent {
+const SAMPLE_TIMES = ['6:00 PM', '1:00 PM']
+
+function makeAnimatedSample(type: DawatEvent['type'], templateId: string, language: Lang): DawatEvent {
+  const { events, venue, ...sample } = designText[templateId][language].sample
+  const eventDate = '2027-02-19'
+  return {
+    ...makeSyntheticEvent(type, templateId),
+    ...sample,
+    language,
+    eventDate,
+    subEvents: events.map((name, i) => ({ id: `se_p${i}`, name, date: i ? '2027-02-21' : eventDate, time: SAMPLE_TIMES[i], venue })),
+  }
+}
+
+export function getTemplateName(template: Template, lang: Lang) {
+  return (lang === 'bn' && template.nameBn) || template.name
+}
+
+export function getPreviewEvent(template: Template, lang: Lang = 'bn'): DawatEvent {
   const type = CATEGORY_EVENT_TYPE[template.category]
-  const base = BASE_EVENTS[type]
-  if (base) return { ...base, template: template.id }
+  if (template.animated) return makeAnimatedSample(type, template.id, lang)
   return makeSyntheticEvent(type, template.id)
 }

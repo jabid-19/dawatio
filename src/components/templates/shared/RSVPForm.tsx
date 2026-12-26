@@ -2,8 +2,13 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-import { CheckCircle2 } from 'lucide-react'
+import { CheckCircle2, Minus, Plus } from 'lucide-react'
 import type { RSVPFormData, SubEvent } from '@/lib/templates-data'
+import type { Lang } from '@/lib/i18n/bn'
+import { digits, inviteText } from '@/lib/i18n/invite'
+import { cn } from '@/lib/utils'
+
+const MAX_GUESTS = 20
 
 interface RSVPFormProps {
   subEvents: SubEvent[]
@@ -19,6 +24,8 @@ interface RSVPFormProps {
     successText?: string
   }
   inputStyle?: 'bordered' | 'underline' | 'filled'
+  lang?: Lang
+  guest?: string // fills in the name, which can still be changed
   successMessage?: string
 }
 
@@ -27,12 +34,18 @@ export default function RSVPForm({
   onSubmit,
   colors = {},
   inputStyle = 'bordered',
-  successMessage = 'Thank you! We look forward to celebrating with you.',
+  lang = 'en',
+  guest = '',
+  successMessage = inviteText[lang].rsvp.thanks,
 }: RSVPFormProps) {
+  const text = inviteText[lang].rsvp
+  // Wide spacing and capitals break the joined top line of Bangla
+  const labelClass = cn('opacity-60', lang === 'bn' ? 'text-base opacity-80' : 'text-xs uppercase tracking-wide')
   const [form, setForm] = useState<RSVPFormData>({
-    name: '',
+    name: guest,
     phone: '',
     attending: true,
+    guests: 1,
     selectedSubEvents: [],
     message: '',
   })
@@ -42,6 +55,7 @@ export default function RSVPForm({
   const [loading, setLoading] = useState(false)
 
   function toggleSubEvent(id: string) {
+    setErrors((er) => ({ ...er, which: '' }))
     setForm((f) => ({
       ...f,
       selectedSubEvents: f.selectedSubEvents.includes(id)
@@ -53,12 +67,14 @@ export default function RSVPForm({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     const errs: Record<string, string> = {}
-    if (!form.name.trim()) errs.name = 'Name is required'
-    if (!attendingSet) errs.attending = 'Please select your attendance'
+    if (!form.name.trim()) errs.name = text.nameError
+    if (!attendingSet) errs.attending = text.attendError
+    if (attendingSet && form.attending && subEvents.length > 1 && form.selectedSubEvents.length === 0) errs.which = text.whichError
     if (Object.keys(errs).length > 0) { setErrors(errs); return }
     setLoading(true)
     await new Promise((r) => setTimeout(r, 600))
-    onSubmit(form)
+    // With a single ceremony the form doesn't ask which one
+    onSubmit(subEvents.length === 1 ? { ...form, selectedSubEvents: [subEvents[0].id] } : form)
     setSubmitted(true)
     setLoading(false)
   }
@@ -95,12 +111,12 @@ export default function RSVPForm({
       >
         {/* Name */}
         <div className="flex flex-col gap-1">
-          <label className="text-xs uppercase tracking-wide opacity-60" style={{ color: colors.label }}>
-            Full Name *
+          <label className={labelClass} style={{ color: colors.label }}>
+            {text.name}
           </label>
           <input
             type="text"
-            placeholder="Your name"
+            placeholder={text.namePlaceholder}
             value={form.name}
             onChange={(e) => { setForm((f) => ({ ...f, name: e.target.value })); setErrors((er) => ({ ...er, name: '' })) }}
             className={inputBase}
@@ -111,12 +127,12 @@ export default function RSVPForm({
 
         {/* Phone */}
         <div className="flex flex-col gap-1">
-          <label className="text-xs uppercase tracking-wide opacity-60" style={{ color: colors.label }}>
-            Phone (optional)
+          <label className={labelClass} style={{ color: colors.label }}>
+            {text.phone}
           </label>
           <input
             type="tel"
-            placeholder="Your phone number"
+            placeholder={text.phonePlaceholder}
             value={form.phone}
             onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
             className={inputBase}
@@ -126,11 +142,11 @@ export default function RSVPForm({
 
         {/* Attending */}
         <div className="flex flex-col gap-2">
-          <label className="text-xs uppercase tracking-wide opacity-60" style={{ color: colors.label }}>
-            Will you attend? *
+          <label className={labelClass} style={{ color: colors.label }}>
+            {text.attend}
           </label>
           <div className="flex gap-3">
-            {[{ val: true, label: 'Yes, I\'ll be there' }, { val: false, label: 'Sorry, can\'t make it' }].map(({ val, label }) => (
+            {[{ val: true, label: text.yes }, { val: false, label: text.no }].map(({ val, label }) => (
               <button
                 key={String(val)}
                 type="button"
@@ -150,15 +166,37 @@ export default function RSVPForm({
           {errors.attending && <p className="text-xs text-red-500">{errors.attending}</p>}
         </div>
 
+        {/* How many people (only when attending) */}
+        {attendingSet && form.attending && (
+          <div role="group" aria-label={text.guests} className="flex flex-col gap-2" style={{ color: colors.label }}>
+            <p className={labelClass}>{text.guests}</p>
+            <div className="flex items-center gap-2">
+              {[{ step: -1, label: text.fewer, Icon: Minus }, { step: 1, label: text.more, Icon: Plus }].map(({ step, label, Icon }) => (
+                <button
+                  key={step}
+                  type="button"
+                  aria-label={label}
+                  disabled={form.guests + step < 1 || form.guests + step > MAX_GUESTS}
+                  onClick={() => setForm((f) => ({ ...f, guests: f.guests + step }))}
+                  className={cn('grid size-11 place-items-center rounded-lg border border-current disabled:opacity-40', step === 1 && 'order-last')}
+                >
+                  <Icon className="size-5" aria-hidden="true" />
+                </button>
+              ))}
+              <output className="min-w-12 text-center text-2xl font-semibold">{digits(form.guests, lang)}</output>
+            </div>
+          </div>
+        )}
+
         {/* Sub-events (only when attending & multiple sub-events) */}
         {attendingSet && form.attending && subEvents.length > 1 && (
           <div className="flex flex-col gap-2">
-            <label className="text-xs uppercase tracking-wide opacity-60" style={{ color: colors.label }}>
-              Which events will you attend?
+            <label className={labelClass} style={{ color: colors.label }}>
+              {text.which}
             </label>
             <div className="flex flex-col gap-2">
               {subEvents.map((se) => (
-                <label key={se.id} className="flex items-center gap-3 cursor-pointer">
+                <label key={se.id} className="flex min-h-11 items-center gap-3 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={form.selectedSubEvents.includes(se.id)}
@@ -172,17 +210,18 @@ export default function RSVPForm({
                 </label>
               ))}
             </div>
+            {errors.which && <p className="text-xs text-red-500">{errors.which}</p>}
           </div>
         )}
 
         {/* Message */}
         <div className="flex flex-col gap-1">
-          <label className="text-xs uppercase tracking-wide opacity-60" style={{ color: colors.label }}>
-            Message (optional)
+          <label className={labelClass} style={{ color: colors.label }}>
+            {text.message}
           </label>
           <textarea
             rows={3}
-            placeholder="Leave a kind message…"
+            placeholder={text.messagePlaceholder}
             value={form.message}
             onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
             className={`${inputBase} resize-none`}
@@ -197,7 +236,7 @@ export default function RSVPForm({
           className="w-full py-3 rounded-lg font-semibold text-base transition-all min-h-[48px] disabled:opacity-60"
           style={{ background: colors.button, color: colors.buttonText }}
         >
-          {loading ? 'Sending…' : 'Send RSVP'}
+          {loading ? text.sending : text.send}
         </button>
       </motion.form>
     </AnimatePresence>

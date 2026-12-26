@@ -27,22 +27,42 @@ Dawatio is a frontend-only digital invitation platform for creating and sharing 
 
 | Token                  | Hex       | Usage                         |
 | ---------------------- | --------- | ----------------------------- |
-| `--color-cream`        | `#FAF8F4` | Page background               |
+| `--color-cream` | `#FBF6F9` | Page background |
 | `--color-surface`      | `#FFFFFF` | Cards, panels                 |
-| `--color-ink`          | `#1A1714` | Primary text                  |
-| `--color-ink-muted`    | `#6B6560` | Secondary text                |
-| `--color-ink-light`    | `#B5B0AA` | Placeholders, disabled        |
-| `--color-border`       | `#E8E4DF` | Borders, dividers             |
-| `--color-accent`       | `#C9622F` | Primary CTA — warm terracotta |
-| `--color-accent-hover` | `#B05525` | Accent hover state            |
-| `--color-accent-light` | `#F5E8E0` | Accent tint for badges        |
-| `--color-gold`         | `#D4A853` | Premium / wedding highlights  |
+| `--color-ink` | `#3B0F2E` | Primary text (same as `plum`) |
+| `--color-ink-muted` | `#6E4F63` | Secondary text |
+| `--color-ink-light` | `#866C7C` | Placeholders, disabled |
+| `--color-border` | `#EADFE7` | Borders, dividers |
+| `--color-accent` | `#C8102E` | Main buttons and links (same as `alta`) |
+| `--color-accent-hover` | `#A00C24` | Accent hover state |
+| `--color-accent-light` | `#FDE9EC` | Accent tint for badges |
+| `--color-gold` | `#F7A81B` | Highlights (same as `marigold`) |
 | `--color-success`      | `#3D7A5A` | Success states                |
 | `--color-danger`       | `#C03B3B` | Error states                  |
 
+**Occasion colours.**
+
+| Token | Hex | Used for |
+|---|---|---|
+| `marigold` | `#F7A81B` | Holud, highlights |
+| `alta` | `#C8102E` | Weddings, menu button |
+| `paan` | `#0F7B4F` | Nikah, festive |
+| `rani` | `#D81B72` | Bou-bhat, engagement |
+| `peacock` | `#0B5C8A` | Birthdays |
+| `plum` / `plum-muted` | `#3B0F2E` / `#6E4F63` | Text |
+
+### Language
+- Bangla by default. The menu switch saves the choice in a `lang` cookie, which the root layout reads (`getLang()` in `src/lib/i18n/server.ts`).
+- Wording lives in `src/lib/i18n/bn.ts` and `en.ts`. TypeScript reports any text missing from `en.ts`.
+- In client components, use `const { t, lang, num } = useLanguage()`. `num(27)` gives ২৭ in Bangla.
+- Every page is translated. Text the host types (titles, venues) stays as typed. Common ceremony names are translated by `ceremonyName()`.
+
 ### Typography
 
-Fonts loaded via `next/font/google` and applied as CSS variables:
+New look: `font-festive` (Anek Bangla) for headings and `font-reading` (Hind Siliguri) for text, in both languages. Don't add letter spacing to Bangla.
+
+
+All font files are in `public/fonts`, and `src/app/fonts.css` lists them, so builds don't need the internet. Each font has a CSS variable. The main ones:
 
 | Variable          | Font             | Usage                                |
 | ----------------- | ---------------- | ------------------------------------ |
@@ -90,29 +110,32 @@ scaleIn = hidden(opacity 0, scale 0.95) → visible(opacity 1, scale 1, 0.3s)
 ```
 src/
 ├── app/
-│   ├── layout.tsx                   # Root layout — fonts, AuthProvider, Sonner toaster
+│   ├── fonts.css                    # Every font and its CSS variable (files in public/fonts)
+│   ├── layout.tsx                   # Root layout — AuthProvider, Sonner toaster
 │   ├── globals.css                  # Design tokens, Tailwind theme, base styles
 │   ├── not-found.tsx                # 404 page with Dawatio branding
 │   │
 │   ├── (marketing)/                 # Public routes, no auth
 │   │   ├── layout.tsx               # Passthrough layout
-│   │   ├── page.tsx                 # Landing page (Hero, HowItWorks, TemplatesPreview, Testimonials, Pricing, Footer)
+│   │   ├── page.tsx                 # Landing page (Hero, OccasionStrip, TemplatesPreview, TryNames, HowItWorks, Pricing, Footer)
 │   │   ├── templates/page.tsx       # Full template gallery with category filter tabs
 │   │   └── pricing/page.tsx         # Pricing page
 │   │
 │   ├── (auth)/                      # Auth routes
-│   │   ├── layout.tsx               # Split-screen layout (left: branding, right: form)
+│   │   ├── layout.tsx               # Metadata, renders AuthClient
+│   │   ├── AuthClient.tsx           # Form on the left, a playing design on the right
 │   │   ├── login/page.tsx           # Login form with dummy auth
 │   │   └── register/page.tsx        # Register form (any input → demo session)
 │   │
 │   ├── dashboard/
 │   │   ├── layout.tsx               # Protected layout (useRequireAuth + Sidebar)
-│   │   ├── page.tsx                 # Event list with skeleton loaders
-│   │   ├── account/page.tsx         # User profile + logout
-│   │   ├── create/page.tsx          # 2-step event creation flow (template gallery → details + live preview)
+│   │   ├── page.tsx                 # Event list
+│   │   ├── account/page.tsx         # Name, email, language, log out
+│   │   ├── welcome/page.tsx         # First screen after registering
+│   │   ├── create/page.tsx          # Create in 2 or 3 steps: design, details, photos and sections
 │   │   └── events/[id]/
-│   │       ├── page.tsx             # Event overview: stats, sub-events, quick links
-│   │       ├── edit/page.tsx        # Tabbed edit form (6 tabs)
+│   │       ├── page.tsx             # Event page: replies, people coming to each ceremony, buttons
+│   │       ├── edit/page.tsx        # Edit in 5 tabs with a live preview
 │   │       ├── guests/page.tsx      # RSVP list with filters
 │   │       └── share/page.tsx       # Share link, WhatsApp, QR code
 │   │
@@ -121,40 +144,51 @@ src/
 │
 ├── components/
 │   ├── ui/
-│   │   ├── Button.tsx               # variants: accent, ghost, outline, danger; sizes: sm/md/lg
+│   │   ├── Button.tsx               # Button, and buttonClass() for links that look like one
 │   │   ├── Input.tsx                # Label, error, helper text; focus ring on accent
 │   │   ├── Badge.tsx                # variants: default, success, warning, danger, gold, muted
 │   │   ├── Modal.tsx                # Animated backdrop modal with AnimatePresence
 │   │   ├── Countdown.tsx            # Live DD:HH:MM:SS countdown, updates every second
-│   │   └── PlanGate.tsx             # Blurred overlay with lock icon + upgrade modal
+│   │   ├── LanguageSwitch.tsx       # Bangla / English
+│   │   ├── DemoNote.tsx             # Yellow note that says what is only a demo
+│   │   └── PlanGate.tsx             # Not used now. Kept for when payments exist
 │   │
 │   ├── create/                      # Create-flow components (used only by dashboard/create/page.tsx)
-│   │   ├── TemplateGallery.tsx      # Step 1: horizontal carousels per occasion with scheme picker bar
+│   │   ├── TemplateGallery.tsx      # Step 1: design cards, colour and next bar; exports ColorChoice
 │   │   ├── TemplatePreviewSheet.tsx # Shared bottom-sheet preview (used by create flow + landing pages)
-│   │   ├── DetailsForm.tsx          # Step 2: full form (title/cover/date/ceremonies/description)
-│   │   ├── LivePreview.tsx          # Desktop sticky live-preview pane; exports CreateFormState type
-│   │   ├── StickyPreviewMobile.tsx  # Mobile sticky mini-preview → fullscreen sheet on tap
+│   │   ├── DetailsForm.tsx          # Step 2: names, date, ceremonies; exports CeremonyList
+│   │   ├── CustomizeForm.tsx        # Step 3: photos and which sections show
+│   │   ├── GalleryUploader.tsx      # Up to 6 photos
+│   │   ├── fields.tsx               # LanguageChoice, NameFields, SectionToggles (create and edit)
+│   │   ├── LivePreview.tsx          # The invitation in a phone, view only; exports CreateFormState, formToEvent
+│   │   ├── StickyPreviewMobile.tsx  # Phones: small preview strip, opens full screen
 │   │   ├── CeremonyCard.tsx         # Collapsible sub-event card (name/date/time/venue + Hijri date)
 │   │   ├── DateTimePicker.tsx       # Custom calendar widget with Gregorian + Hijri secondary line
-│   │   ├── CoverUpload.tsx          # Drag-and-drop cover photo upload (base64, 5 MB limit)
-│   │   └── SuccessScreen.tsx        # Post-create: animated check + URL pill + WhatsApp share + CTAs
+│   │   ├── CoverUpload.tsx          # Cover photo, older designs only
+│   │   └── SuccessScreen.tsx        # After creating: link, WhatsApp, view
 │   │
 │   ├── dashboard/
 │   │   ├── Sidebar.tsx              # Desktop sidebar + mobile bottom nav
-│   │   ├── EventCard.tsx            # Event card: gradient header, badges, RSVP ratio, countdown
+│   │   ├── EventCard.tsx            # Picture, date, days left, replies, edit/send/view
+│   │   ├── InviteThumb.tsx          # Any invitation as a small picture
+│   │   ├── ReplyList.tsx            # Guest replies
+│   │   ├── ShareLink.tsx            # Link, copy, WhatsApp; exports LinkButtons (also for one guest)
 │   │   └── EmptyState.tsx           # Empty state with CTA to create first event
 │   │
 │   ├── landing/
-│   │   ├── Hero.tsx                 # Full-viewport hero with floating invite cards + grain texture
-│   │   ├── HowItWorks.tsx           # 3-step process with whileInView stagger
-│   │   ├── TemplatesPreview.tsx     # Home page: first 6 templates preview + "View all" CTA
-│   │   ├── Templates.tsx            # /templates page: full grid with category filter tabs
+│   │   ├── Hero.tsx                 # Whole-screen occasion colour, alpona and ডালা (Alpona, Dala, dala-items)
+│   │   ├── HowItWorks.tsx           # Four steps beside a phone (PhoneFrame)
+│   │   ├── TemplatesPreview.tsx     # Design cards with category filter. Home: animated designs; /templates (`full`): earlier ones below
 │   │   ├── Pricing.tsx              # 4-tier pricing table (Free/Basic/Wedding/Premium)
-│   │   ├── Testimonials.tsx         # 3 testimonial cards with star ratings
 │   │   └── Footer.tsx               # Dark footer, 2-column links, branding
 │   │
-│   └── templates/                   # All 36 invite template components
+│   └── templates/                   # Invite designs: ten animated ones and 36 earlier static ones
 │       ├── TemplateRenderer.tsx     # Resolves template + color scheme → renders correct component
+│       ├── animated/                # The ten animated designs, in Bangla and English
+│       │   ├── AnimatedInvite.tsx   # Cover → tap → scene → details. SCENES maps design id → scene and name font
+│       │   ├── InviteDetails.tsx    # Message, countdown, schedule, gallery, RSVP below the scene
+│       │   ├── stage.tsx            # Shared pieces: Layer, Piece, Names, OpenWords, TapHint, go()
+│       │   └── scenes/              # One drawing per design
 │       ├── wedding/
 │       │   ├── BloomTemplate.tsx    # Free — cream/terracotta, countdown, gallery, RSVP
 │       │   ├── MidnightTemplate.tsx # Premium — dark/gold, 3 color schemes
@@ -216,7 +250,8 @@ src/
     ├── motion.ts                    # Shared animation variants/tokens
     ├── useCreateDraft.ts            # Hook: autosave create-form state to localStorage
     ├── useHijriDate.ts              # gregorianToHijri() + formatHijriDate()
-    └── utils.ts                     # cn(), formatDate(), daysUntil()
+    ├── resize-image.ts              # Shrinks a photo to 1200px before saving
+    └── utils.ts                     # cn(), daysUntil()
 ```
 
 ---
@@ -227,7 +262,7 @@ src/
 
 Client-side only. No API calls.
 
-- **Demo credentials:** `demo@dawat.app` / `demo1234`
+- **Demo credentials:** `demo@example.com` / `demo1234`
 - `AuthProvider` wraps the entire app in `layout.tsx`
 - Login stores `isLoggedIn = 'true'` in `localStorage`
 - `useAuth()` — returns `{ user, isLoading, login, logout }`
@@ -239,17 +274,39 @@ Hybrid localStorage store. Seed data (DUMMY_EVENTS) is always present; user-crea
 
 | Function               | Purpose                                                           |
 | ---------------------- | ----------------------------------------------------------------- |
-| `getAllEvents()`       | Merges DUMMY_EVENTS + localStorage events                         |
+| `getAllEvents()`       | Own events (newest first), then DUMMY_EVENTS with their edits     |
 | `getEventById(id)`     | Lookup by id                                                      |
 | `getEventBySlug(slug)` | Lookup by URL slug (for public invite page)                       |
-| `getEventForEdit(id)`  | Returns edited version of an event if edits exist                 |
+| `getRsvps(eventId)`    | Replies, newest first (samples for `evt_01`)                      |
+| `addRsvp(eventId, form)` | Saves a guest's reply under `dawat_rsvps`                       |
+| `countPeople(replies)` | People coming, adding up the number each guest gave               |
+| `canDelete(id)` / `deleteEvent(id)` | Own events only. Deletes its replies too             |
 | `saveEvent(event)`     | Updates existing event (handles dummy vs. user events separately) |
 | `addNewEvent(event)`   | Appends new event to localStorage                                 |
 | `saveDraft(data)`      | Saves create-form draft to `dawat_draft_create` key               |
 | `loadDraft<T>()`       | Loads draft; returns null if missing or parse fails               |
 | `clearDraft()`         | Removes draft key                                                 |
 
+`addNewEvent` and `saveEvent` return `false` when the browser has no room left. Show an error then.
+
+Replies and events live only in one browser. A guest on another phone can't open a new invitation or reply to it until there is a server.
+
 SSR-safe — all functions check `typeof window` before accessing `localStorage`.
+
+### Animated designs (`src/components/templates/animated/`)
+
+Ten designs: `holud`, `nouka`, `nikah`, `boubhat`, `paan`, `nagordola`, `chandraat`, `kashphul`, `kantha`, `udbodhon`.
+
+- `DawatEvent.language` (`bn` | `en`, default `bn`) sets the language of the invitation. The host picks it in the create form and the edit page. Wording is in `src/lib/i18n/invite.ts`.
+- `play` on `TemplateRenderer`: `tap` (a guest opens it), `loop` (design cards), `still` (already open, no movement; used with `disableEffects`), `cover` (like `still`, first screen only, for small pictures).
+- **A guest's name:** `/i/<slug>#to=<name>` greets that guest on the cover and inside, and fills in the reply form. The Send page makes these links (`getInviteUrl(slug, guest)` in `src/lib/site.ts`). The name comes after `#`, so it never reaches a server.
+- **Plays by itself:** 5 seconds after opening, the page scrolls slowly to the end (`useAutoScroll.ts`). Any touch, click, key or scroll stops it for good. It is off when the phone is set to reduce motion.
+- **Photos and video:** `coverImage` is the main photo, shown first after the opening. `templateContent.video` is the id of a video kept in IndexedDB (`src/lib/video-store.ts`, up to 50 MB). It plays without sound while on screen.
+- **Parents:** `coupleParents` shows under the couple's names, on designs with `coupleNames`.
+- Scenes are drawn on a 400×720 sheet. `u(n)` is n units of that sheet, so a scene scales to any size. A frame sets its height with `--stage-h` (default: the screen).
+- `go(open, closed, opened, seconds, delay)` gives the style for each opening movement. Every scene must end as a finished picture, because reduced motion shows only that.
+
+**To add one:** a scene in `scenes/`, a line in `SCENES`, its words in `designText`, an entry in `ANIMATED_CONFIGS`, and an entry in `TEMPLATES` with `animated: true`.
 
 ### Template Config (`src/lib/templates-data.ts`)
 
@@ -299,13 +356,13 @@ interface TemplateProps {
 **DUMMY_USER**
 
 ```ts
-{ email: 'demo@dawat.app', password: 'demo1234', name: 'Jabid Rahman', avatar: null }
+{ email: 'demo@example.com', password: 'demo1234', name: 'Jabid Rahman', avatar: null }
 ```
 
 **DUMMY_EVENTS** — 2 seed events:
 
-- `evt_01` — "Nadia & Rafiq Wedding" (wedding, published, wedding plan, 3 sub-events, 87/150 RSVPs)
-- `evt_02` — "Aryan's 1st Birthday" (birthday, draft, free plan, 1 sub-event, 12/40 RSVPs)
+- `evt_01` — "নাদিয়া ও রাফিকের বিয়ে" (slug `nadia-rafiq`, design `nouka`, wedding plan, 3 ceremonies). The home page links to it
+- `evt_02` — "আরিয়ানের প্রথম জন্মদিন" (design `nagordola`, free plan, 1 ceremony)
 
 **`DawatEvent` key fields:**
 
@@ -321,7 +378,7 @@ interface TemplateProps {
 
 **DUMMY_RSVPS** — 15 sample RSVPs for `evt_01`
 
-**TEMPLATES** — 36 templates across 6 categories:
+**TEMPLATES** — ten animated designs and 36 older static ones. **The older ones are hidden for now:** `VISIBLE_TEMPLATES` lists only the animated designs, and every place where people choose a design uses it. Invitations that already use an older design still open. To bring the older ones back, remove `t.animated &&` from `VISIBLE_TEMPLATES`. Nine of them stay out even then (`hidden`), because they show invented details. The older designs:
 
 | Category   | Free       | Premium                                                                                                                            |
 | ---------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -354,11 +411,12 @@ interface TemplateProps {
 | `/login`                        | No   | `(auth)/login/page.tsx`                 | Login form            |
 | `/register`                     | No   | `(auth)/register/page.tsx`              | Register form         |
 | `/dashboard`                    | Yes  | `dashboard/page.tsx`                    | Event list            |
-| `/dashboard/create`             | Yes  | `dashboard/create/page.tsx`             | 2-step create flow    |
+| `/dashboard/create`             | Yes  | `dashboard/create/page.tsx`             | Create an invitation  |
 | `/dashboard/account`            | Yes  | `dashboard/account/page.tsx`            | Profile + logout      |
+| `/dashboard/welcome`            | Yes  | `dashboard/welcome/page.tsx`            | After registering     |
 | `/dashboard/events/[id]`        | Yes  | `dashboard/events/[id]/page.tsx`        | Event overview        |
-| `/dashboard/events/[id]/edit`   | Yes  | `dashboard/events/[id]/edit/page.tsx`   | Edit event (6 tabs)   |
-| `/dashboard/events/[id]/guests` | Yes  | `dashboard/events/[id]/guests/page.tsx` | RSVP management       |
+| `/dashboard/events/[id]/edit`   | Yes  | `dashboard/events/[id]/edit/page.tsx`   | Edit event (5 tabs)   |
+| `/dashboard/events/[id]/guests` | Yes  | `dashboard/events/[id]/guests/page.tsx` | Guest replies         |
 | `/dashboard/events/[id]/share`  | Yes  | `dashboard/events/[id]/share/page.tsx`  | Share tools           |
 | `/i/[slug]`                     | No   | `i/[slug]/page.tsx`                     | Public invite page    |
 
@@ -370,15 +428,15 @@ interface TemplateProps {
 
 - [x] Next.js + TypeScript + Tailwind v4 + App Router
 - [x] Motion installed and configured
-- [x] Playfair Display + DM Sans + DM Mono via `next/font`
+- [x] Fonts kept in the project (`public/fonts`)
 - [x] CSS variables in `globals.css`
 - [x] `/lib/dummy-data.ts` with all mock data
 - [x] `/lib/motion.ts` with animation tokens
-- [x] Hero section (floating cards, grain texture, CTAs)
-- [x] How It Works section (3-step, whileInView stagger)
+- [x] Hero section (alpona, ডালা for Holud, Nikah and Bou-bhat, CTAs)
+- [x] How It Works section (four steps beside a phone)
+- [x] Try two names on a real design before signing up
 - [x] Templates showcase — home page preview (first 6) + full gallery page with filter tabs
 - [x] Pricing table (4 tiers, Wedding highlighted)
-- [x] Testimonials (3 cards, star ratings)
 - [x] Footer (dark, links, branding)
 
 ### Phase 2 — Auth
@@ -387,42 +445,43 @@ interface TemplateProps {
 - [x] Register page (validation, success animation, redirect)
 - [x] Auth guard via `useRequireAuth` in dashboard layout
 - [x] `AuthProvider` + `useAuth` context
-- [x] Split-screen auth layout (branding left, form right)
+- [x] Form beside a playing design
 
 ### Phase 3 — Dashboard
 
 - [x] Dashboard layout with Sidebar (desktop + mobile bottom nav)
-- [x] Events list (`/dashboard`) with EventCard, skeleton loaders, empty state
-- [x] Event detail page (`/dashboard/events/[id]`) — stats, sub-events, quick links
-- [x] Edit event page — 6 tabs (Basic Info, Sub-Events, Design, Content, Cover, Settings)
-- [x] Guests & RSVP page — stats, filter tabs, table, dummy RSVPs
+- [x] Events list with a picture of each invitation, empty state
+- [x] Event page: replies, people coming (total and for each ceremony), schedule, latest replies
+- [x] Edit page: details, ceremonies, design and colour, photos and sections, link and delete
+- [x] Replies page: filter by coming or not. A reply on the invitation arrives here (same browser only)
 - [x] Share page — copy link, WhatsApp share, QR code (qrcode.react)
-- [x] Account page — profile display, logout
+- [x] Account page: name, email, language, log out
 
 ### Phase 4 — Create Event Flow
 
-- [x] Step 1: Template gallery — horizontal carousels per occasion (Weddings/Birthdays/Eid…)
-- [x] Step 2: Details + live preview — title, cover upload, custom date picker (Hijri secondary), ceremonies, description
-- [x] Live preview — desktop: sticky side-by-side pane; mobile: sticky mini-preview bar → fullscreen sheet
+- [x] Step 1: design cards by occasion, preview, colour
+- [x] Step 2: language, title, names, date (Hijri secondary), ceremonies, words for guests
+- [x] Step 3: photos and which sections show (skippable)
+- [x] Live preview: beside the form, or a strip above it on phones
 - [x] Autosave draft to localStorage; restore-on-return toast with Discard action
-- [x] Success screen — animated check, invite URL copy, WhatsApp share, Add Guests / Edit Invite CTAs
+- [x] Success screen: link, WhatsApp, view
 - [x] Hijri date support — tabular algorithm, shown alongside Gregorian in ceremony cards and date picker
-- [x] Color scheme selector — 3 curated schemes per premium template; sticky picker bar in Step 1; scheme dots on card; resets on template change
+- [x] Colour choice, kept from the preview and changeable later
 
-### Phase 5 — Templates (36 total)
+### Phase 5 — Templates (10 animated, 36 older)
 
-- [x] All 36 template components across 6 categories (wedding/birthday/corporate/engagement/festive/other)
+- [x] Ten animated designs in Bangla and English (wedding, holud, nikah, bou-bhat, engagement, birthday, Eid, puja, aqiqah, opening)
+- [x] 36 static template components across 6 categories (wedding/birthday/corporate/engagement/festive/other)
 - [x] 30 premium templates support 3 color schemes each via `colors?: ColorScheme` prop
 - [x] 6 free templates render with hardcoded colors (no scheme picker shown)
 - [x] `TemplateRenderer` resolves active scheme from event and passes to template
 - [x] `TemplatePreviewSheet` — shared bottom-sheet component used by create flow, `/templates`, and home page; scheme swatches + labels in header; mobile/desktop view toggle; footer with select/cancel only in create flow
-- [x] RSVPForm (shared — validation, sub-event checkboxes, success state)
+- [x] RSVPForm (shared: name, coming or not, how many people, which ceremonies, message)
 - [x] "Made with Dawatio" branding on free plan invites
 
 ### Phase 6 — Plan Gates & Upgrade
 
-- [x] `PlanGate` component (blur overlay, lock icon, upgrade modal)
-- [x] Upgrade modal (plan info, price, CTA with "coming soon" toast)
+- [ ] Plan limits. Plans show prices only; nothing is locked. `PlanGate` and its upgrade window are kept but not used
 - [x] `planSatisfies()` utility for plan comparison
 - [ ] Actual payment integration (intentionally out of scope)
 
@@ -432,7 +491,6 @@ interface TemplateProps {
 - [x] Button hover/tap scale animations
 - [x] Card hover lift effect (EventCard)
 - [x] Toast notifications (Sonner — success/info/error)
-- [x] Skeleton loaders on dashboard
 - [x] Countdown timer (Countdown component)
 - [x] AnimatePresence on modals and sheets
 - [x] whileInView on landing sections
@@ -445,18 +503,17 @@ interface TemplateProps {
 
 | Item                   | Notes                                      |
 | ---------------------- | ------------------------------------------ |
-| Real image upload      | Cover photo tab shows placeholder UI only  |
-| Payment / upgrade      | CTA shows "coming soon" toast              |
-| Export guests          | Button shows "coming soon" toast           |
-| Send reminder          | Button shows "coming soon" toast           |
-| Custom domain          | Settings tab shows field, no functionality |
+| Accounts               | Only the demo account. Registering opens it too |
+| Server                 | Events, photos and replies stay in one browser |
+| Payment and plan limits | Not built                                 |
+| Guest list, reminders, export | Not built. Their buttons were removed |
 | Page route transitions | AnimatePresence not wired at layout level  |
 
 ---
 
 ## Dev Notes
 
-- **Test login:** `demo@dawat.app` / `demo1234`
+- **Test login:** `demo@example.com` / `demo1234`
 - **Image placeholders:** `https://picsum.photos/` used as default gallery images — overridable via Content tab
 - **No API calls anywhere** — all data from `dummy-data.ts` or `localStorage`
 - **Theme:** Light only — no dark mode

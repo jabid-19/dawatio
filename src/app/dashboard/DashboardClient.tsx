@@ -1,19 +1,16 @@
 'use client'
 
-import { ReactNode, useState, useEffect } from 'react'
+import { CSSProperties, ReactNode, useState, useEffect } from 'react'
 import Sidebar from '@/components/dashboard/Sidebar'
 import { useRequireAuth } from '@/lib/auth-context'
-import { cn } from '@/lib/utils'
 
 export default function DashboardClient({ children }: { children: ReactNode }) {
   const { isLoading } = useRequireAuth()
   const [collapsed, setCollapsed] = useState(false)
-  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
     const stored = localStorage.getItem('sidebar-collapsed')
     if (stored === 'true') setCollapsed(true)
-    setMounted(true)
   }, [])
 
   function handleToggle() {
@@ -31,16 +28,12 @@ export default function DashboardClient({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-dvh bg-cream">
+    <div
+      className="min-h-dvh bg-cream font-reading text-ink"
+      style={{ '--menu-w': collapsed ? '64px' : '220px' } as CSSProperties}
+    >
       <Sidebar collapsed={collapsed} onToggle={handleToggle} />
-      <main
-        className={cn(
-          'pt-14 md:pt-0 pb-20 md:pb-0 min-h-dvh transition-[margin] duration-300 ease-in-out',
-          !mounted
-            ? 'md:ml-[220px]'
-            : collapsed ? 'md:ml-[64px]' : 'md:ml-[220px]'
-        )}
-      >
+      <main className="min-h-dvh pb-20 pt-14 transition-[margin] duration-300 ease-in-out md:ml-(--menu-w) md:pb-0 md:pt-0">
         {children}
       </main>
     </div>

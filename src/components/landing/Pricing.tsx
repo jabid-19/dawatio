@@ -1,220 +1,71 @@
 'use client'
 
-import { motion } from 'motion/react'
-import { Check, X } from 'lucide-react'
+import { Check, Minus } from 'lucide-react'
 import Link from 'next/link'
-import Button from '@/components/ui/Button'
-import { stagger, fadeUp } from '@/lib/motion'
+import { useLanguage } from '@/lib/language-context'
+import { cn } from '@/lib/utils'
 
-const PLANS = [
-  {
-    name: 'Free',
-    price: '৳0',
-    highlight: false,
-    features: {
-      'Create in advance': '7 days',
-      'Save the Date page': false,
-      'Events per invite': '1',
-      'Edits after publish': '3',
-      'Access after event': '7 days',
-      'Premium templates': false,
-      'Remove branding': false,
-      'Custom domain': false,
-      'RSVP management': 'Basic',
-    },
-  },
-  {
-    name: 'Basic',
-    price: '৳299',
-    highlight: false,
-    features: {
-      'Create in advance': '1 month',
-      'Save the Date page': false,
-      'Events per invite': '1',
-      'Edits after publish': 'Unlimited',
-      'Access after event': '1 month',
-      'Premium templates': true,
-      'Remove branding': false,
-      'Custom domain': false,
-      'RSVP management': 'Full',
-    },
-  },
-  {
-    name: 'Wedding',
-    price: '৳599',
-    highlight: true,
-    features: {
-      'Create in advance': '3 months',
-      'Save the Date page': true,
-      'Events per invite': '5',
-      'Edits after publish': 'Unlimited',
-      'Access after event': '3 months',
-      'Premium templates': true,
-      'Remove branding': true,
-      'Custom domain': false,
-      'RSVP management': 'Full',
-    },
-  },
-  {
-    name: 'Premium',
-    price: '৳999',
-    highlight: false,
-    features: {
-      'Create in advance': 'Anytime',
-      'Save the Date page': true,
-      'Events per invite': '5',
-      'Edits after publish': 'Unlimited',
-      'Access after event': '1 year',
-      'Premium templates': true,
-      'Remove branding': true,
-      'Custom domain': true,
-      'RSVP management': 'Full',
-    },
-  },
-]
-
-type FeatureValue = boolean | string
-
-function FeatureCell({ value }: { value: FeatureValue }) {
-  if (value === true) return <Check className="w-4 h-4 text-success mx-auto" />
-  if (value === false) return <X className="w-4 h-4 text-ink-light mx-auto" />
-  return <span className="text-xs text-ink-muted">{value}</span>
-}
+const PRICES = [0, 299, 599, 999]
+const HIGHLIGHT = 2
 
 export default function Pricing() {
-  const featureKeys = Object.keys(PLANS[0].features)
+  const { t, num } = useLanguage()
 
   return (
-    <section id="pricing" className="py-24 px-4 bg-surface">
-      <div className="max-w-5xl mx-auto">
-        <motion.div
-          className="text-center mb-16"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          variants={{ visible: { transition: stagger } }}
-        >
-          <motion.p variants={fadeUp} className="text-accent text-sm font-medium tracking-wide uppercase mb-3">
-            Pricing
-          </motion.p>
-          <motion.h2 variants={fadeUp} className="text-3xl sm:text-4xl font-bold text-ink mb-4">
-            Simple, one-time pricing
-          </motion.h2>
-          <motion.p variants={fadeUp} className="text-ink-muted">
-            Pay once per event. No subscriptions, no surprises.
-          </motion.p>
-        </motion.div>
+    <section id="pricing" className="bg-white px-5 pb-24 pt-20 font-reading text-plum sm:px-8">
+      <div className="mx-auto max-w-6xl">
+        <h2 className="font-festive text-4xl font-bold leading-tight sm:text-5xl">{t.pricing.title}</h2>
+        <p className="mt-3 text-lg leading-relaxed text-plum-muted">{t.pricing.text}</p>
 
-        {/* Mobile: cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:hidden gap-6 mb-8">
-          {PLANS.map((plan) => (
-            <motion.div
-              key={plan.name}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className={`rounded-2xl border p-6 ${
-                plan.highlight ? 'border-accent bg-accent-light' : 'border-border bg-cream'
-              }`}
-            >
-              {plan.highlight && (
-                <span className="inline-block bg-accent text-white text-xs rounded-full px-3 py-0.5 mb-3 font-medium">
-                  Most Popular
-                </span>
-              )}
-              <h3 className="text-xl font-bold text-ink mb-1">{plan.name}</h3>
-              <p className="text-3xl font-bold text-accent mb-4 font-mono">{plan.price}</p>
-              <ul className="space-y-2">
-                {featureKeys.map((key) => {
-                  const val = plan.features[key as keyof typeof plan.features]
-                  return (
-                    <li key={key} className="flex items-center gap-3 text-sm">
-                      {val === true ? (
-                        <Check className="w-4 h-4 text-success shrink-0" />
-                      ) : val === false ? (
-                        <X className="w-4 h-4 text-ink-light shrink-0" />
-                      ) : (
-                        <Check className="w-4 h-4 text-success shrink-0" />
-                      )}
-                      <span className="text-ink-muted">
-                        {key}{val !== true && val !== false && `: ${val}`}
-                      </span>
-                    </li>
-                  )
-                })}
-              </ul>
-              <Link href="/register" className="block mt-6">
-                <Button variant={plan.highlight ? 'accent' : 'outline'} className="w-full justify-center">
-                  Get started
-                </Button>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {t.pricing.plans.map((plan, i) => {
+            const isHighlight = i === HIGHLIGHT
+            return (
+              <div
+                key={plan}
+                className={cn('flex flex-col rounded-[2rem] border-2 p-6', isHighlight ? 'border-marigold bg-marigold' : 'border-plum/15')}
+              >
+                <h3 className="flex min-h-8 items-center justify-between gap-2 font-festive text-2xl font-bold leading-tight">
+                  {plan}
+                  {isHighlight && (
+                    <span className="rounded-full bg-white px-3 py-1 font-reading text-sm font-semibold">{t.pricing.highlight}</span>
+                  )}
+                </h3>
+                <p className="mt-2 font-festive text-5xl font-extrabold leading-tight">৳{num(PRICES[i])}</p>
 
-        {/* Desktop: table */}
-        <motion.div
-          className="hidden lg:block overflow-hidden rounded-2xl border border-border"
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
-          <table className="w-full text-sm">
-            <thead>
-              <tr>
-                <th className="text-left p-4 bg-cream font-semibold text-ink-muted w-48">Feature</th>
-                {PLANS.map((plan) => (
-                  <th
-                    key={plan.name}
-                    className={`p-4 text-center ${plan.highlight ? 'bg-accent-light' : 'bg-cream'}`}
-                  >
-                    {plan.highlight && (
-                      <span className="inline-block bg-accent text-white text-xs rounded-full px-3 py-0.5 mb-2 font-medium">
-                        Most Popular
-                      </span>
+                <ul className="mt-6 grid gap-3.5">
+                  {t.pricing.rows.map((row) => {
+                    const value = row.values[i]
+                    return (
+                      <li key={row.label} className="flex gap-3 leading-snug">
+                        {value === false
+                          ? <Minus className="mt-0.5 size-5 shrink-0 opacity-60" />
+                          : <Check className="mt-0.5 size-5 shrink-0" />}
+                        <span className={cn(value === false && !isHighlight && 'text-plum-muted')}>
+                          {row.label}
+                          {typeof value === 'string' && <strong className="block font-semibold">{value}</strong>}
+                          {value === false && <span className="sr-only">: {t.pricing.notIncluded}</span>}
+                        </span>
+                      </li>
+                    )
+                  })}
+                </ul>
+
+                <div className="mt-auto pt-8">
+                  <Link
+                    href="/register"
+                    className={cn(
+                      'flex h-12 items-center justify-center rounded-full font-semibold transition-colors',
+                      isHighlight ? 'bg-plum text-white hover:bg-alta' : 'border-2 border-plum/20 hover:border-plum',
                     )}
-                    <div className="font-bold text-ink text-base">{plan.name}</div>
-                    <div className="text-accent font-bold text-xl font-mono">{plan.price}</div>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {featureKeys.map((key, i) => (
-                <tr
-                  key={key}
-                  className={i % 2 === 0 ? 'bg-surface' : 'bg-cream/50'}
-                >
-                  <td className="p-4 text-ink-muted font-medium">{key}</td>
-                  {PLANS.map((plan) => (
-                    <td
-                      key={plan.name}
-                      className={`p-4 text-center ${plan.highlight ? 'bg-accent-light/40' : ''}`}
-                    >
-                      <FeatureCell value={plan.features[key as keyof typeof plan.features]} />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-              <tr className="bg-surface">
-                <td className="p-4" />
-                {PLANS.map((plan) => (
-                  <td key={plan.name} className={`p-4 text-center ${plan.highlight ? 'bg-accent-light/40' : ''}`}>
-                    <Link href="/register">
-                      <Button
-                        variant={plan.highlight ? 'accent' : 'outline'}
-                        size="sm"
-                        className="w-full justify-center"
-                      >
-                        Get started
-                      </Button>
-                    </Link>
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-        </motion.div>
+                  >
+                    {t.pricing.start}
+                  </Link>
+                </div>
+              </div>
+            )
+          })}
+        </div>
       </div>
     </section>
   )

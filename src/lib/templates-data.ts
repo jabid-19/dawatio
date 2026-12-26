@@ -47,6 +47,7 @@ export interface RSVPFormData {
   name: string
   phone: string
   attending: boolean
+  guests: number // people coming, the guest included
   selectedSubEvents: string[]
   message: string
 }
@@ -83,7 +84,80 @@ export interface TemplateProps {
   disableEffects?: boolean
 }
 
+// Designs that open with a tap. Colours: bg is the main colour of the scene,
+// primary and surface colour the details below it.
+const ANIMATED_CONFIGS: TemplateConfig[] = ([
+  ['holud', 'Marigold Curtain', 'wedding', false, 'A curtain of marigolds parts on the holud stage', ['personName', 'hostName', 'message'], [
+    { id: 1, label: 'Marigold', bg: '#FFC629', surface: '#FFF6D6', primary: '#C2185B', secondary: '#0F7B4F', text: '#4A0A2E', muted: '#7A4358' },
+    { id: 2, label: 'Gamcha', bg: '#FF8A3D', surface: '#FFF1E2', primary: '#A3123F', secondary: '#0B6E7A', text: '#46101E', muted: '#7A4A40' },
+    { id: 3, label: 'Lime', bg: '#C9DB3C', surface: '#F7FAD9', primary: '#B3174F', secondary: '#1B6B3A', text: '#2F3A0A', muted: '#5C6632' },
+  ]],
+  ['nouka', 'Sailing Boat', 'wedding', true, 'A boat sails in and its sail unrolls with the names', ['coupleNames', 'hostName', 'message'], [
+    { id: 1, label: 'Alta', bg: '#B3122D', surface: '#FFF1DC', primary: '#A50F2A', secondary: '#FFB52E', text: '#4A0A18', muted: '#7D4A45' },
+    { id: 2, label: 'Dusk', bg: '#6A1B7A', surface: '#FFF0E6', primary: '#6A1B7A', secondary: '#FF9A5A', text: '#35103E', muted: '#6E4F70' },
+    { id: 3, label: 'Morning', bg: '#0F6FA8', surface: '#EEF8FF', primary: '#0C5C8C', secondary: '#FFD27A', text: '#0A3048', muted: '#4B6A7C' },
+  ]],
+  ['nikah', 'Star Lattice', 'wedding', true, 'Star tiles turn away to reveal coloured glass', ['coupleNames', 'hostName', 'message'], [
+    { id: 1, label: 'Paan', bg: '#0B5E4A', surface: '#F1F8EC', primary: '#0B5E4A', secondary: '#E9B44C', text: '#083D31', muted: '#4C6B5E' },
+    { id: 2, label: 'Peacock', bg: '#0B4C7A', surface: '#EEF6FB', primary: '#0B4C7A', secondary: '#F0B95A', text: '#082F4C', muted: '#4B6677' },
+    { id: 3, label: 'Maroon', bg: '#7A1230', surface: '#FFF3EC', primary: '#7A1230', secondary: '#E9B44C', text: '#48091B', muted: '#7A4C54' },
+  ]],
+  ['boubhat', 'Biryani Pot', 'wedding', true, 'The biryani pot opens and the names rise in the steam', ['coupleNames', 'hostName', 'message'], [
+    { id: 1, label: 'Violet', bg: '#3A1266', surface: '#FBF1FF', primary: '#6A21A0', secondary: '#FFB52E', text: '#2E0D4F', muted: '#6A5080' },
+    { id: 2, label: 'Rani', bg: '#8E1257', surface: '#FFF0F6', primary: '#B0175F', secondary: '#FFC247', text: '#4A0A30', muted: '#7C4A66' },
+    { id: 3, label: 'Teal', bg: '#0A4F5C', surface: '#EDFAFA', primary: '#0B6673', secondary: '#FF9F45', text: '#07343C', muted: '#48686D' },
+  ]],
+  ['paan', 'Paan Leaf', 'engagement', false, 'A ring slides off and the paan leaf unfolds', ['coupleNames', 'hostName', 'message'], [
+    { id: 1, label: 'Rani', bg: '#E0246F', surface: '#FFF0F5', primary: '#B5124F', secondary: '#FFD05A', text: '#4F0A2A', muted: '#80485F' },
+    { id: 2, label: 'Coral', bg: '#CF3D22', surface: '#FFF3EC', primary: '#B8371B', secondary: '#FFDC7A', text: '#4E1A0E', muted: '#80564A' },
+    { id: 3, label: 'Peacock', bg: '#0E7C9C', surface: '#EDF9FC', primary: '#0A627C', secondary: '#FFD05A', text: '#083646', muted: '#48697A' },
+  ]],
+  ['nagordola', 'Fairground Wheel', 'birthday', false, 'A gift box bursts open into a fairground wheel', ['personName', 'hostName', 'message'], [
+    { id: 1, label: 'Sky', bg: '#17A9C9', surface: '#EFFBFF', primary: '#C2185B', secondary: '#FFD23F', text: '#0E2F4F', muted: '#4D6B80' },
+    { id: 2, label: 'Sunny', bg: '#FFB92E', surface: '#FFF8E3', primary: '#C22F5C', secondary: '#5BD1C0', text: '#4A2408', muted: '#7D5E3C' },
+    { id: 3, label: 'Candy', bg: '#F56BA0', surface: '#FFF1F7', primary: '#7B2CBF', secondary: '#FFE066', text: '#48103A', muted: '#7E4F70' },
+  ]],
+  ['chandraat', 'Moon Night', 'festive', false, 'Clouds part, the moon rises and windows light up', ['hostName', 'message'], [
+    { id: 1, label: 'Midnight', bg: '#14235E', surface: '#EFF3FF', primary: '#1F3A93', secondary: '#FFC247', text: '#101C4A', muted: '#515E88' },
+    { id: 2, label: 'Emerald', bg: '#07463F', surface: '#ECF9F3', primary: '#0B6B5A', secondary: '#FFC247', text: '#06332D', muted: '#48695F' },
+    { id: 3, label: 'Purple', bg: '#3D1457', surface: '#FAF0FF', primary: '#6A2590', secondary: '#FFB95A', text: '#2D0E42', muted: '#6B5080' },
+  ]],
+  ['kashphul', 'Kash Flowers', 'festive', true, 'Kash flowers bend aside and the dhak begins', ['hostName', 'message'], [
+    { id: 1, label: 'Autumn', bg: '#3FA3E8', surface: '#F2FAFF', primary: '#C8102E', secondary: '#FFC247', text: '#3A0A14', muted: '#6B4A52' },
+    { id: 2, label: 'Shiuli', bg: '#FF9A4D', surface: '#FFF5EA', primary: '#B3122D', secondary: '#FFE08A', text: '#45140C', muted: '#7A5344' },
+    { id: 3, label: 'Dawn', bg: '#8C7BE0', surface: '#F6F3FF', primary: '#B3123F', secondary: '#FFD27A', text: '#2E1550', muted: '#655884' },
+  ]],
+  ['kantha', 'Nakshi Kantha', 'other', false, 'A stitched nakshi kantha quilt unfolds', ['hostName', 'message'], [
+    { id: 1, label: 'Red', bg: '#C22F2F', surface: '#FFF6EA', primary: '#A81F2B', secondary: '#FFC247', text: '#45100F', muted: '#7A4C46' },
+    { id: 2, label: 'Indigo', bg: '#1F3C88', surface: '#F1F5FF', primary: '#1F3C88', secondary: '#FFC247', text: '#101F4A', muted: '#525F85' },
+    { id: 3, label: 'Leaf', bg: '#1C7A4C', surface: '#F0FAF0', primary: '#156540', secondary: '#FFC247', text: '#0B3A24', muted: '#4B6B59' },
+  ]],
+  ['udbodhon', 'Ribbon Cutting', 'corporate', false, 'The ribbon is cut and the doors swing open', ['companyName', 'hostName', 'message'], [
+    { id: 1, label: 'Royal', bg: '#2459E6', surface: '#F0F5FF', primary: '#1F4FD8', secondary: '#FFC933', text: '#0C1F5C', muted: '#4F5F8C' },
+    { id: 2, label: 'Orange', bg: '#C9420E', surface: '#FFF4EC', primary: '#C2410C', secondary: '#FFD84D', text: '#4A1A06', muted: '#7D5642' },
+    { id: 3, label: 'Green', bg: '#0A7D52', surface: '#EEFBF5', primary: '#0B7A4F', secondary: '#FFD23F', text: '#073D28', muted: '#476B5B' },
+  ]],
+] as [string, string, TemplateCategory, boolean, string, TemplateIdentityField[], ColorScheme[]][]).map(
+  ([id, name, category, isPremium, description, supportedFields, colorSchemes]) => ({
+    id, name, category, isPremium, description, supportedFields, colorSchemes,
+    personality: 'Festive, colourful, animated',
+    colors: {
+      primary: colorSchemes[0].primary,
+      secondary: colorSchemes[0].secondary,
+      accent: colorSchemes[0].secondary,
+      background: colorSchemes[0].bg,
+      text: colorSchemes[0].text,
+      textMuted: colorSchemes[0].muted,
+    },
+    fonts: { display: 'Galada', body: 'Hind Siliguri', displayVar: '--font-galada', bodyVar: '--font-hind-siliguri' },
+    previewTags: ['animated', 'bangla', 'colourful'],
+    isComplex: true,
+    supportedSections: ['about', 'countdown', 'schedule', 'gallery', 'rsvp'],
+  }),
+)
+
 export const TEMPLATE_CONFIGS: TemplateConfig[] = [
+  ...ANIMATED_CONFIGS,
   // ─── Wedding ───────────────────────────────────────────────
   {
     id: 'bloom',

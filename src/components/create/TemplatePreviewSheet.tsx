@@ -5,8 +5,10 @@ import { motion, AnimatePresence } from 'motion/react'
 import { X, Smartphone, Monitor, Check, Sparkles } from 'lucide-react'
 import { Template, DawatEvent } from '@/lib/dummy-data'
 import { TEMPLATE_CONFIGS } from '@/lib/templates-data'
-import { TemplateRenderer } from '@/lib/template-utils'
+import { TemplateRenderer, getTemplateName } from '@/lib/template-utils'
 import Button from '@/components/ui/Button'
+import { getInviteLabel } from '@/lib/site'
+import { useLanguage } from '@/lib/language-context'
 
 type ViewMode = 'mobile' | 'desktop'
 
@@ -28,6 +30,7 @@ export function TemplatePreviewSheet({
   selected,
   onSelect,
 }: TemplatePreviewSheetProps) {
+  const { t, lang } = useLanguage()
   const [viewMode, setViewMode] = useState<ViewMode>('mobile')
 
   useEffect(() => {
@@ -40,7 +43,7 @@ export function TemplatePreviewSheet({
   }, [preview])
 
   const previewConfig = preview
-    ? TEMPLATE_CONFIGS.find((t) => t.id === preview.template.id)
+    ? TEMPLATE_CONFIGS.find((c) => c.id === preview.template.id)
     : null
   const schemes = previewConfig?.colorSchemes ?? []
   const previewEvent = preview ? { ...preview.event, colorScheme: selectedScheme } : null
@@ -66,7 +69,7 @@ export function TemplatePreviewSheet({
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 32, stiffness: 320 }}
-            className="fixed bottom-0 left-0 right-0 z-50 flex flex-col bg-white rounded-t-3xl"
+            className="fixed bottom-0 left-0 right-0 z-50 flex flex-col bg-white font-reading rounded-t-3xl"
             style={{
               height: '92dvh',
               boxShadow: '0 -8px 60px rgba(26,23,20,0.22)',
@@ -85,18 +88,18 @@ export function TemplatePreviewSheet({
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-accent" />
                   <span className="font-semibold text-ink text-sm leading-tight">
-                    {preview.template.name}
+                    {getTemplateName(preview.template, lang)}
                   </span>
                   {preview.template.isPremium && (
                     <span className="text-[10px] font-semibold bg-ink text-white rounded-full px-2 py-0.5 leading-none">
-                      Premium
+                      {t.templates.premium}
                     </span>
                   )}
                 </div>
 
                 <button
                   onClick={onClose}
-                  aria-label="Close preview"
+                  aria-label={t.templates.close}
                   className="cursor-pointer w-8 h-8 flex items-center justify-center rounded-full bg-surface hover:bg-border transition-colors"
                 >
                   <X className="w-4 h-4 text-ink-muted" />
@@ -156,7 +159,7 @@ export function TemplatePreviewSheet({
                     }`}
                   >
                     <Smartphone className="w-3.5 h-3.5" />
-                    <span>Mobile</span>
+                    <span>{t.templates.mobile}</span>
                   </button>
                   <button
                     onClick={() => setViewMode('desktop')}
@@ -168,7 +171,7 @@ export function TemplatePreviewSheet({
                     }`}
                   >
                     <Monitor className="w-3.5 h-3.5" />
-                    <span>Desktop</span>
+                    <span>{t.templates.desktop}</span>
                   </button>
                 </div>
               </div>
@@ -178,7 +181,7 @@ export function TemplatePreviewSheet({
             <div
               className="flex-1 overflow-y-auto"
               style={{
-                background: 'radial-gradient(ellipse at top, #F5E8E0 0%, #FAF8F4 60%)',
+                background: 'var(--color-cream)',
               }}
             >
               <AnimatePresence mode="wait">
@@ -203,7 +206,7 @@ export function TemplatePreviewSheet({
                       <div className="relative bg-[#1a1714] h-8 flex items-center justify-center shrink-0">
                         <div className="w-20 h-4 bg-[#1a1714] rounded-full border border-[#3d3a36]" />
                       </div>
-                      <div className="pointer-events-none select-none">
+                      <div className={preview.template.animated ? '[--stage-h:640px]' : 'pointer-events-none select-none'}>
                         <TemplateRenderer event={previewEvent} />
                       </div>
                     </div>
@@ -227,10 +230,10 @@ export function TemplatePreviewSheet({
                         <span className="w-3 h-3 rounded-full bg-[#FEBC2E]" />
                         <span className="w-3 h-3 rounded-full bg-[#28C840]" />
                         <div className="ml-4 flex-1 bg-white rounded-md px-3 py-1 text-xs text-ink-muted font-mono border border-border truncate max-w-xs">
-                          dawat.app/i/{previewEvent.slug}
+                          {getInviteLabel(previewEvent.slug)}
                         </div>
                       </div>
-                      <div className="pointer-events-none select-none">
+                      <div className={preview.template.animated ? '[--stage-h:760px]' : 'pointer-events-none select-none'}>
                         <TemplateRenderer event={previewEvent} />
                       </div>
                     </div>
@@ -247,7 +250,7 @@ export function TemplatePreviewSheet({
                   className="flex-1 justify-center border-border"
                   onClick={onClose}
                 >
-                  Cancel
+                  {t.create.cancel}
                 </Button>
                 <Button
                   className="flex-1 justify-center gap-2"
@@ -257,9 +260,9 @@ export function TemplatePreviewSheet({
                   }}
                 >
                   {isSelected ? (
-                    <><Check className="w-4 h-4" /> Selected</>
+                    <><Check className="w-4 h-4" /> {t.create.selected}</>
                   ) : (
-                    <>Use this template</>
+                    t.templates.use
                   )}
                 </Button>
               </div>

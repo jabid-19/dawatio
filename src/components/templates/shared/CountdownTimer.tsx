@@ -1,6 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import type { Lang } from '@/lib/i18n/bn'
+import { digits, inviteText } from '@/lib/i18n/invite'
+import { cn } from '@/lib/utils'
 
 interface TimeLeft {
   days: number
@@ -30,6 +33,7 @@ interface CountdownTimerProps {
     border?: string
   }
   className?: string
+  lang?: Lang
 }
 
 export default function CountdownTimer({
@@ -37,7 +41,9 @@ export default function CountdownTimer({
   boxStyle = 'boxed',
   colors = {},
   className = '',
+  lang = 'en',
 }: CountdownTimerProps) {
+  const labels = inviteText[lang].units
   const [time, setTime] = useState<TimeLeft>(getTimeLeft(targetDate))
 
   useEffect(() => {
@@ -45,11 +51,12 @@ export default function CountdownTimer({
     return () => clearInterval(id)
   }, [targetDate])
 
+  // The clock moves between the server's render and the browser's, so the numbers below may differ once.
   const units: { value: number; label: string }[] = [
-    { value: time.days, label: 'Days' },
-    { value: time.hours, label: 'Hours' },
-    { value: time.minutes, label: 'Min' },
-    { value: time.seconds, label: 'Sec' },
+    { value: time.days, label: labels[0] },
+    { value: time.hours, label: labels[1] },
+    { value: time.minutes, label: labels[2] },
+    { value: time.seconds, label: labels[3] },
   ]
 
   if (boxStyle === 'inline') {
@@ -57,8 +64,8 @@ export default function CountdownTimer({
       <div className={`flex flex-wrap items-center justify-center gap-x-2 gap-y-1 ${className}`}>
         {units.map((u, i) => (
           <span key={u.label}>
-            <span style={{ color: colors.number }} className="font-bold tabular-nums">
-              {String(u.value).padStart(2, '0')}
+            <span suppressHydrationWarning style={{ color: colors.number }} className="font-bold tabular-nums">
+              {digits(String(u.value).padStart(2, '0'), lang)}
             </span>
             <span style={{ color: colors.label }} className="text-sm ml-1 opacity-60">
               {u.label.toLowerCase()}
@@ -78,10 +85,11 @@ export default function CountdownTimer({
         {units.map((u) => (
           <div key={u.label} className="text-center">
             <div
+              suppressHydrationWarning
               style={{ color: colors.number, fontVariantNumeric: 'tabular-nums' }}
               className="text-7xl @md:text-9xl font-bold leading-none"
             >
-              {String(u.value).padStart(2, '0')}
+              {digits(String(u.value).padStart(2, '0'), lang)}
             </div>
             <div style={{ color: colors.label }} className="text-sm uppercase tracking-widest mt-2 opacity-70">
               {u.label}
@@ -106,12 +114,13 @@ export default function CountdownTimer({
           }}
         >
           <span
+            suppressHydrationWarning
             style={{ color: colors.number, fontVariantNumeric: 'tabular-nums' }}
             className="text-3xl @md:text-4xl font-bold leading-none"
           >
-            {String(u.value).padStart(2, '0')}
+            {digits(String(u.value).padStart(2, '0'), lang)}
           </span>
-          <span style={{ color: colors.label }} className="text-xs uppercase tracking-widest mt-1 opacity-70">
+          <span style={{ color: colors.label }} className={cn('mt-1', lang === 'bn' ? 'text-sm' : 'text-xs uppercase tracking-widest opacity-70')}>
             {u.label}
           </span>
         </div>

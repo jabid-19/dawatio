@@ -1,20 +1,20 @@
+'use client'
+
 import Link from 'next/link'
-import { CalendarPlus } from 'lucide-react'
-import Button from '@/components/ui/Button'
+import { buttonClass } from '@/components/ui/Button'
+import { ANIMATED_TEMPLATES } from '@/lib/dummy-data'
+import { getPreviewEvent } from '@/lib/template-utils'
+import { useLanguage } from '@/lib/language-context'
+import InviteThumb from './InviteThumb'
 
 export default function EmptyState() {
+  const { t, lang } = useLanguage()
   return (
-    <div className="flex flex-col items-center justify-center py-24 px-4 text-center">
-      <div className="w-16 h-16 rounded-2xl bg-accent-light flex items-center justify-center mb-6">
-        <CalendarPlus className="w-8 h-8 text-accent" />
-      </div>
-      <h3 className="text-xl font-semibold text-ink mb-2">No events yet</h3>
-      <p className="text-ink-muted text-sm max-w-xs mb-8">
-        Create your first digital invitation and share it with your guests.
-      </p>
-      <Link href="/dashboard/create">
-        <Button>Create Your First Event</Button>
-      </Link>
+    <div className="flex flex-col items-center px-4 py-12 text-center">
+      <InviteThumb event={getPreviewEvent(ANIMATED_TEMPLATES[0], lang)} play="loop" className="w-40 rounded-3xl" />
+      <h2 className="mt-6 font-festive text-2xl font-bold">{t.dash.emptyTitle}</h2>
+      <p className="mb-6 mt-1 max-w-sm text-ink-muted">{t.dash.emptyText}</p>
+      <Link href="/dashboard/create" className={buttonClass()}>{t.dash.emptyButton}</Link>
     </div>
   )
 }

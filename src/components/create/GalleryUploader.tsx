@@ -3,10 +3,11 @@
 import { useRef, useState } from 'react'
 import { Upload, X, GripVertical } from 'lucide-react'
 import { toast } from 'sonner'
+import { useLanguage } from '@/lib/language-context'
+import { resizeImage } from '@/lib/resize-image'
 import { cn } from '@/lib/utils'
 
 const MAX_IMAGES = 6
-const MAX_SIZE_BYTES = 5 * 1024 * 1024
 
 interface GalleryUploaderProps {
   images: string[]
@@ -14,57 +15,29 @@ interface GalleryUploaderProps {
 }
 
 export function GalleryUploader({ images, onChange }: GalleryUploaderProps) {
+  const { t, num } = useLanguage()
   const inputRef = useRef<HTMLInputElement>(null)
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null)
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
   const [isDropZoneDragOver, setIsDropZoneDragOver] = useState(false)
 
-  function processFiles(files: FileList) {
-    const remaining = MAX_IMAGES - images.length
-    if (remaining <= 0) {
-      toast.error(`Max ${MAX_IMAGES} photos allowed`)
-      return
-    }
-
-    const toProcess = Array.from(files).slice(0, remaining)
-    const newImages: string[] = []
-    let processed = 0
-
-    toProcess.forEach((file) => {
-      if (!file.type.startsWith('image/')) {
-        processed++
-        return
-      }
-      if (file.size > MAX_SIZE_BYTES) {
-        toast.error(`"${file.name}" is too large — max 5MB`)
-        processed++
-        if (processed === toProcess.length && newImages.length > 0) {
-          onChange([...images, ...newImages])
-        }
-        return
-      }
-      const reader = new FileReader()
-      reader.onload = (e) => {
-        const result = e.target?.result
-        if (typeof result === 'string') newImages.push(result)
-        processed++
-        if (processed === toProcess.length && newImages.length > 0) {
-          onChange([...images, ...newImages])
-        }
-      }
-      reader.readAsDataURL(file)
-    })
+  async function addFiles(files: FileList) {
+    const picked = Array.from(files).filter((f) => f.type.startsWith('image/')).slice(0, MAX_IMAGES - images.length)
+    const results = await Promise.allSettled(picked.map(resizeImage))
+    const added = results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []))
+    if (added.length < picked.length) toast.error(t.create.photoError)
+    if (added.length > 0) onChange([...images, ...added])
   }
 
   function handleFileInputChange(e: React.ChangeEvent<HTMLInputElement>) {
-    if (e.target.files) processFiles(e.target.files)
+    if (e.target.files) addFiles(e.target.files)
     e.target.value = ''
   }
 
   function handleDropZoneDrop(e: React.DragEvent) {
     e.preventDefault()
     setIsDropZoneDragOver(false)
-    if (e.dataTransfer.files.length) processFiles(e.dataTransfer.files)
+    if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files)
   }
 
   function removeImage(index: number) {
@@ -104,7 +77,7 @@ export function GalleryUploader({ images, onChange }: GalleryUploaderProps) {
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-ink-muted">Up to {MAX_IMAGES} photos · drag to reorder</p>
+      <p className="text-ink-muted">{t.create.photos(num(MAX_IMAGES))}</p>
 
       <div className="grid grid-cols-3 gap-2">
         {images.map((src, i) => (
@@ -121,7 +94,7 @@ export function GalleryUploader({ images, onChange }: GalleryUploaderProps) {
               dragOverIndex === i && draggingIndex !== i && 'ring-2 ring-accent'
             )}
           >
-            <img src={src} alt={`Gallery photo ${i + 1}`} className="w-full h-full object-cover" />
+            <img src={src} alt={`${t.create.sections.gallery} ${num(i + 1)}`} className="w-full h-full object-cover" />
 
             {/* Drag handle */}
             <div className="absolute top-1 left-1 w-6 h-6 rounded-md bg-black/40 flex items-center justify-center cursor-grab active:cursor-grabbing">
@@ -132,10 +105,10 @@ export function GalleryUploader({ images, onChange }: GalleryUploaderProps) {
             <button
               type="button"
               onClick={() => removeImage(i)}
-              className="absolute top-1 right-1 w-6 h-6 rounded-md bg-black/40 flex items-center justify-center hover:bg-black/60 transition-colors cursor-pointer"
-              aria-label={`Remove photo ${i + 1}`}
+              className="absolute top-0 right-0 size-11 rounded-bl-xl bg-black/50 flex items-center justify-center hover:bg-black/60 transition-colors cursor-pointer"
+              aria-label={`${t.create.removePhoto} ${num(i + 1)}`}
             >
-              <X className="w-3 h-3 text-white" />
+              <X className="size-4 text-white" />
             </button>
           </div>
         ))}
@@ -152,10 +125,9 @@ export function GalleryUploader({ images, onChange }: GalleryUploaderProps) {
               'aspect-square rounded-xl border-2 border-dashed border-border bg-surface flex flex-col items-center justify-center gap-1.5 transition-colors cursor-pointer hover:border-accent hover:bg-accent/5',
               isDropZoneDragOver && 'border-accent bg-accent/10'
             )}
-            aria-label="Add photo"
           >
             <Upload className="w-5 h-5 text-ink-muted" />
-            <span className="text-xs text-ink-muted">Add photo</span>
+            <span className="px-1 text-sm text-ink-muted">{t.create.addPhoto}</span>
           </button>
         )}
       </div>
@@ -167,7 +139,7 @@ export function GalleryUploader({ images, onChange }: GalleryUploaderProps) {
         multiple
         className="hidden"
         onChange={handleFileInputChange}
-        aria-label="Upload gallery photos"
+        aria-label={t.create.addPhoto}
       />
     </div>
   )

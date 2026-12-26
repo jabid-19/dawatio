@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown, Trash2 } from 'lucide-react'
 import Input from '@/components/ui/Input'
 import { formatHijriDate } from '@/lib/useHijriDate'
+import { digits } from '@/lib/i18n/invite'
+import { useLanguage } from '@/lib/language-context'
 import { easeOut } from '@/lib/motion'
 
 export interface SubEvent {
@@ -41,10 +43,11 @@ export default function CeremonyCard({
   onChange,
   onRemove,
 }: CeremonyCardProps) {
+  const { t, lang } = useLanguage()
   const [expanded, setExpanded] = useState(true)
 
   const { hour, minute, period } = parseTime(ceremony.time)
-  const hijri = formatHijriDate(ceremony.date)
+  const hijri = formatHijriDate(ceremony.date, lang)
 
   function handleNameChange(e: React.ChangeEvent<HTMLInputElement>) {
     onChange({ ...ceremony, name: e.target.value })
@@ -66,7 +69,7 @@ export default function CeremonyCard({
   }
 
   const selectClass =
-    'h-11 rounded-xl border border-border bg-surface px-3 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:border-accent transition-colors appearance-none cursor-pointer'
+    'h-12 min-w-16 rounded-xl border border-border bg-surface px-3 text-base text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:border-accent transition-colors appearance-none cursor-pointer'
 
   return (
     <div className="rounded-2xl border border-border bg-surface p-4 mb-3">
@@ -88,9 +91,9 @@ export default function CeremonyCard({
           value={ceremony.name}
           onChange={handleNameChange}
           onClick={(e) => e.stopPropagation()}
-          className="flex-1 text-base font-semibold text-ink bg-transparent border-none outline-none focus:underline min-w-0"
-          placeholder={`Ceremony ${index + 1}`}
-          aria-label="Ceremony name"
+          className="flex-1 font-festive text-xl font-bold text-ink bg-transparent border-none outline-none focus:underline min-w-0"
+          placeholder={`${t.create.ceremony} ${digits(index + 1, lang)}`}
+          aria-label={t.create.ceremony}
         />
         <div className="flex items-center gap-1 shrink-0">
           {canRemove && (
@@ -100,8 +103,8 @@ export default function CeremonyCard({
                 e.stopPropagation()
                 onRemove()
               }}
-              className="p-2.5 min-h-[44px] min-w-[44px] text-ink-light hover:text-danger transition-colors"
-              aria-label="Remove ceremony"
+              className="grid size-11 cursor-pointer place-items-center text-ink-light hover:text-danger transition-colors"
+              aria-label={t.create.removeCeremony}
             >
               <Trash2 size={16} />
             </button>
@@ -130,38 +133,38 @@ export default function CeremonyCard({
               <div>
                 <Input
                   type="date"
-                  label="Date"
+                  label={t.create.ceremonyDate}
                   id={`ceremony-date-${ceremony.id}`}
                   value={ceremony.date}
                   onChange={handleDateChange}
                 />
                 {hijri && (
-                  <p className="text-xs text-ink-muted mt-1">{hijri}</p>
+                  <p className="text-sm text-ink-muted mt-1">{hijri}</p>
                 )}
               </div>
 
               {/* Time */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-ink">Time</label>
+                <p className="font-medium text-ink">{t.create.time}</p>
                 <div className="flex gap-2">
                   <select
                     value={hour}
                     onChange={(e) => handleTimeChange('hour', e.target.value)}
                     className={selectClass}
-                    aria-label="Hour"
+                    aria-label={t.create.hour}
                   >
                     {Array.from({ length: 12 }, (_, i) => String(i + 1)).map((h) => (
-                      <option key={h} value={h}>{h}</option>
+                      <option key={h} value={h}>{digits(h, lang)}</option>
                     ))}
                   </select>
                   <select
                     value={minute}
                     onChange={(e) => handleTimeChange('minute', e.target.value)}
                     className={selectClass}
-                    aria-label="Minute"
+                    aria-label={t.create.minute}
                   >
                     {['00', '15', '30', '45'].map((m) => (
-                      <option key={m} value={m}>{m}</option>
+                      <option key={m} value={m}>{digits(m, lang)}</option>
                     ))}
                   </select>
                   <select
@@ -178,11 +181,11 @@ export default function CeremonyCard({
 
               {/* Venue */}
               <Input
-                label="Venue"
+                label={t.create.venue}
                 id={`ceremony-venue-${ceremony.id}`}
                 value={ceremony.venue}
                 onChange={handleVenueChange}
-                placeholder="e.g. Radisson Blu, Dhaka"
+                placeholder={t.create.venueExample}
               />
             </div>
           </motion.div>

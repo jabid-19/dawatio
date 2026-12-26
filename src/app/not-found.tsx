@@ -1,26 +1,16 @@
+'use client'
+
 import Link from 'next/link'
-import Button from '@/components/ui/Button'
+import { buttonClass } from '@/components/ui/Button'
+import { useLanguage } from '@/lib/language-context'
 
 export default function NotFound() {
+  const { t } = useLanguage()
   return (
-    <div className="min-h-dvh bg-cream flex flex-col items-center justify-center px-4 text-center">
-      <div className="max-w-sm">
-        <p
-          className="text-8xl font-bold text-accent mb-4"
-          style={{ fontFamily: 'var(--font-playfair)' }}
-        >
-          404
-        </p>
-        <h1 className="text-2xl font-bold text-ink mb-3" style={{ fontFamily: 'var(--font-playfair)' }}>
-          This invite isn&apos;t available
-        </h1>
-        <p className="text-ink-muted text-sm mb-8">
-          The invitation you&apos;re looking for may have expired or the link might be incorrect.
-        </p>
-        <Link href="/register">
-          <Button size="lg">Create Your Own Invite</Button>
-        </Link>
-      </div>
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-cream px-5 text-center font-reading text-ink">
+      <h1 className="font-festive text-4xl font-bold leading-normal">{t.notFound.title}</h1>
+      <p className="mb-6 mt-2 max-w-md text-lg text-ink-muted">{t.notFound.text}</p>
+      <Link href="/register" className={buttonClass()}>{t.notFound.button}</Link>
     </div>
   )
 }

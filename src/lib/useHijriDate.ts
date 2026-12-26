@@ -1,3 +1,11 @@
+import type { Lang } from './i18n/bn'
+import { digits } from './i18n/invite'
+
+const HIJRI_MONTHS_BN = [
+  'মহররম', 'সফর', 'রবিউল আউয়াল', 'রবিউস সানি', 'জমাদিউল আউয়াল', 'জমাদিউস সানি',
+  'রজব', 'শাবান', 'রমজান', 'শাওয়াল', 'জিলকদ', 'জিলহজ',
+]
+
 const HIJRI_MONTHS = [
   "Muharram", "Safar", "Rabi' al-Awwal", "Rabi' al-Thani",
   "Jumada al-Awwal", "Jumada al-Thani", "Rajab", "Sha'ban",
@@ -48,12 +56,14 @@ export function gregorianToHijri(date: Date): { day: number; month: number; year
   return { day, month, year, monthName: HIJRI_MONTHS[month - 1] }
 }
 
-export function formatHijriDate(dateString: string): string {
+export function formatHijriDate(dateString: string, lang: Lang = 'en'): string {
   if (!dateString) return ''
   const parsed = new Date(dateString)
   if (isNaN(parsed.getTime())) return ''
   // Use UTC date parts to avoid timezone shifting the date
   const date = new Date(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate())
-  const { day, year, monthName } = gregorianToHijri(date)
-  return `${day} ${monthName} ${year}`
+  const { day, month, year, monthName } = gregorianToHijri(date)
+  // The calendar is worked out by rule. The moon sighting can move it by a day.
+  if (lang === 'bn') return `হিজরি প্রায় ${digits(day, lang)} ${HIJRI_MONTHS_BN[month - 1]} ${digits(year, lang)}`
+  return `About ${day} ${monthName} ${year} AH`
 }

@@ -5,17 +5,9 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-}
-
 export function daysUntil(dateStr: string): number {
   const now = new Date()
-  const target = new Date(dateStr)
-  const diff = target.getTime() - now.getTime()
-  return Math.ceil(diff / (1000 * 60 * 60 * 24))
+  // Compare calendar days, so the day of the event counts as 0
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.round((new Date(dateStr).getTime() - today) / (1000 * 60 * 60 * 24))
 }

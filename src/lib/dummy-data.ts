@@ -1,5 +1,7 @@
+import type { Lang } from './i18n/bn'
+
 export const DUMMY_USER = {
-  email: 'demo@dawat.app',
+  email: 'demo@example.com',
   password: 'demo1234',
   name: 'Jabid Rahman',
   avatar: null,
@@ -28,6 +30,7 @@ export type TemplateSectionKey =
 export interface TemplateContent {
   sections?: Partial<Record<TemplateSectionKey, boolean>>
   galleryImages?: string[]
+  video?: string // id in video-store.ts, animated designs only
 }
 
 export interface DawatEvent {
@@ -49,52 +52,64 @@ export interface DawatEvent {
   description?: string
   templateContent?: TemplateContent
   coupleNames?: { partner1: string; partner2: string }
+  // Animated designs only
+  coupleParents?: { partner1: string; partner2: string }
   personName?: string
   companyName?: string
   hostName?: string
   message?: string
+  // Only the animated designs can be shown in Bangla
+  language?: Lang
 }
 
 export const DUMMY_EVENTS: DawatEvent[] = [
   {
     id: 'evt_01',
-    title: 'Nadia & Rafiq Wedding',
+    title: 'নাদিয়া ও রাফিকের বিয়ে',
     type: 'wedding',
-    slug: 'nadia-rafiq-2025',
+    slug: 'nadia-rafiq',
     status: 'published',
     plan: 'wedding',
-    createdAt: '2025-10-01',
-    eventDate: '2025-12-14',
-    expiresAt: '2026-03-14',
+    createdAt: '2026-12-01',
+    eventDate: '2027-01-22',
+    expiresAt: '2027-04-22',
     coverImage: null,
     subEvents: [
-      { id: 'se_01', name: 'Holud', date: '2025-12-12', time: '5:00 PM', venue: 'Family Residence, Dhanmondi' },
-      { id: 'se_02', name: 'Akad', date: '2025-12-13', time: '11:00 AM', venue: 'Al-Noor Mosque, Gulshan' },
-      { id: 'se_03', name: 'Reception', date: '2025-12-14', time: '7:00 PM', venue: 'Radisson Blu, Dhaka' },
+      { id: 'se_01', name: 'গায়ে হলুদ', date: '2027-01-21', time: '7:00 PM', venue: 'ধানমন্ডি, ঢাকা' },
+      { id: 'se_02', name: 'আকদ', date: '2027-01-22', time: '4:30 PM', venue: 'গুলশান সোসাইটি মসজিদ, ঢাকা' },
+      { id: 'se_03', name: 'বৌভাত', date: '2027-01-23', time: '1:00 PM', venue: 'সেনাকুঞ্জ, ঢাকা' },
     ],
-    rsvpCount: 87,
+    rsvpCount: 15,
     guestCount: 150,
-    template: 'bloom',
-    description: 'Join us as we celebrate the union of Nadia and Rafiq — a beautiful journey begins.',
+    template: 'nouka',
+    description: 'দুই পরিবারের সবাইকে নিয়ে আমাদের আনন্দের দিন। আপনি এলে আনন্দটা পূর্ণ হবে।',
+    coupleNames: { partner1: 'নাদিয়া', partner2: 'রাফিক' },
+    coupleParents: { partner1: 'আবদুল মতিন ও রেহানা বেগম', partner2: 'শফিকুর রহমান ও নাসিমা আক্তার' },
+    hostName: 'রহমান পরিবার',
+    templateContent: { galleryImages: [] },
+    language: 'bn',
   },
   {
     id: 'evt_02',
-    title: "Aryan's 1st Birthday",
+    title: 'আরিয়ানের প্রথম জন্মদিন',
     type: 'birthday',
     slug: 'aryan-first-birthday',
-    status: 'draft',
+    status: 'published',
     plan: 'free',
-    createdAt: '2025-11-10',
-    eventDate: '2025-12-20',
-    expiresAt: '2026-01-20',
+    createdAt: '2026-12-10',
+    eventDate: '2027-02-12',
+    expiresAt: '2027-03-12',
     coverImage: null,
     subEvents: [
-      { id: 'se_04', name: 'Birthday Party', date: '2025-12-20', time: '3:00 PM', venue: 'Home, Uttara' },
+      { id: 'se_04', name: 'জন্মদিনের পার্টি', date: '2027-02-12', time: '4:00 PM', venue: 'উত্তরা, ঢাকা' },
     ],
-    rsvpCount: 12,
+    rsvpCount: 0,
     guestCount: 40,
-    template: 'confetti',
-    description: "Our little star turns one! Come celebrate Aryan's first birthday with us.",
+    template: 'nagordola',
+    description: 'আমাদের ছোট্ট তারার এক বছর হচ্ছে! বিকেলে কেক কাটা, খেলা আর অনেক বেলুন।',
+    personName: 'আরিয়ান',
+    templateContent: { galleryImages: [] },
+    language: 'bn',
   },
 ]
 
@@ -103,39 +118,57 @@ export interface RSVP {
   name: string
   phone: string
   attending: boolean
+  guests?: number // people coming, the guest included
   subEventIds: string[]
+  message?: string
   respondedAt: string
 }
 
 export const DUMMY_RSVPS: RSVP[] = [
-  { id: 'r1', name: 'Ahmed Hossain', phone: '01711XXXXXX', attending: true, subEventIds: ['se_01', 'se_02', 'se_03'], respondedAt: '2025-11-15' },
-  { id: 'r2', name: 'Fatema Begum', phone: '01811XXXXXX', attending: true, subEventIds: ['se_03'], respondedAt: '2025-11-16' },
-  { id: 'r3', name: 'Karim Chowdhury', phone: '01911XXXXXX', attending: false, subEventIds: [], respondedAt: '2025-11-17' },
-  { id: 'r4', name: 'Rina Akter', phone: '01712XXXXXX', attending: true, subEventIds: ['se_01', 'se_03'], respondedAt: '2025-11-18' },
-  { id: 'r5', name: 'Shahid Islam', phone: '01812XXXXXX', attending: true, subEventIds: ['se_02', 'se_03'], respondedAt: '2025-11-19' },
-  { id: 'r6', name: 'Nusrat Jahan', phone: '01912XXXXXX', attending: true, subEventIds: ['se_03'], respondedAt: '2025-11-20' },
-  { id: 'r7', name: 'Rakib Hassan', phone: '01713XXXXXX', attending: false, subEventIds: [], respondedAt: '2025-11-21' },
-  { id: 'r8', name: 'Sumaiya Khanam', phone: '01813XXXXXX', attending: true, subEventIds: ['se_01', 'se_02', 'se_03'], respondedAt: '2025-11-22' },
-  { id: 'r9', name: 'Tariq Mahmud', phone: '01913XXXXXX', attending: true, subEventIds: ['se_03'], respondedAt: '2025-11-23' },
-  { id: 'r10', name: 'Aisha Rahman', phone: '01714XXXXXX', attending: true, subEventIds: ['se_01', 'se_03'], respondedAt: '2025-11-24' },
-  { id: 'r11', name: 'Farhan Kabir', phone: '01814XXXXXX', attending: false, subEventIds: [], respondedAt: '2025-11-25' },
-  { id: 'r12', name: 'Mitu Akhter', phone: '01914XXXXXX', attending: true, subEventIds: ['se_02', 'se_03'], respondedAt: '2025-11-26' },
-  { id: 'r13', name: 'Imran Khan', phone: '01715XXXXXX', attending: true, subEventIds: ['se_03'], respondedAt: '2025-11-27' },
-  { id: 'r14', name: 'Sadia Afrin', phone: '01815XXXXXX', attending: true, subEventIds: ['se_01', 'se_02', 'se_03'], respondedAt: '2025-11-28' },
-  { id: 'r15', name: 'Zahir Uddin', phone: '01915XXXXXX', attending: true, subEventIds: ['se_03'], respondedAt: '2025-11-29' },
+  { id: 'r1', name: 'Ahmed Hossain', phone: '01711XXXXXX', attending: true, guests: 4, subEventIds: ['se_01', 'se_02', 'se_03'], respondedAt: '2026-12-05' },
+  { id: 'r2', name: 'Fatema Begum', phone: '01811XXXXXX', attending: true, guests: 2, subEventIds: ['se_03'], respondedAt: '2026-12-06' },
+  { id: 'r3', name: 'Karim Chowdhury', phone: '01911XXXXXX', attending: false, subEventIds: [], respondedAt: '2026-12-07' },
+  { id: 'r4', name: 'Rina Akter', phone: '01712XXXXXX', attending: true, guests: 5, subEventIds: ['se_01', 'se_03'], respondedAt: '2026-12-08' },
+  { id: 'r5', name: 'Shahid Islam', phone: '01812XXXXXX', attending: true, guests: 3, subEventIds: ['se_02', 'se_03'], respondedAt: '2026-12-09' },
+  { id: 'r6', name: 'Nusrat Jahan', phone: '01912XXXXXX', attending: true, guests: 1, subEventIds: ['se_03'], respondedAt: '2026-12-10' },
+  { id: 'r7', name: 'Rakib Hassan', phone: '01713XXXXXX', attending: false, subEventIds: [], respondedAt: '2026-12-11' },
+  { id: 'r8', name: 'Sumaiya Khanam', phone: '01813XXXXXX', attending: true, guests: 2, subEventIds: ['se_01', 'se_02', 'se_03'], respondedAt: '2026-12-12' },
+  { id: 'r9', name: 'Tariq Mahmud', phone: '01913XXXXXX', attending: true, guests: 4, subEventIds: ['se_03'], respondedAt: '2026-12-13' },
+  { id: 'r10', name: 'Aisha Rahman', phone: '01714XXXXXX', attending: true, guests: 6, subEventIds: ['se_01', 'se_03'], respondedAt: '2026-12-14' },
+  { id: 'r11', name: 'Farhan Kabir', phone: '01814XXXXXX', attending: false, subEventIds: [], respondedAt: '2026-12-15' },
+  { id: 'r12', name: 'Mitu Akhter', phone: '01914XXXXXX', attending: true, guests: 2, subEventIds: ['se_02', 'se_03'], respondedAt: '2026-12-16' },
+  { id: 'r13', name: 'Imran Khan', phone: '01715XXXXXX', attending: true, guests: 3, subEventIds: ['se_03'], respondedAt: '2026-12-17' },
+  { id: 'r14', name: 'Sadia Afrin', phone: '01815XXXXXX', attending: true, guests: 1, subEventIds: ['se_01', 'se_02', 'se_03'], respondedAt: '2026-12-18' },
+  { id: 'r15', name: 'Zahir Uddin', phone: '01915XXXXXX', attending: true, guests: 4, subEventIds: ['se_03'], respondedAt: '2026-12-19' },
 ]
 
 export interface Template {
   id: string
   name: string
+  nameBn?: string
+  // Opens with a tap and moves. Listed first everywhere.
+  animated?: boolean
   category: 'wedding' | 'birthday' | 'corporate' | 'engagement' | 'festive' | 'other' | 'all'
   isPremium: boolean
   primaryColor: string
   accentColor: string
   defaultCover?: string | null
+  // Hidden designs can't be picked, but events that already use them still open.
+  hidden?: boolean
 }
 
 export const TEMPLATES: Template[] = [
+  // Animated, in Bangla or English
+  { id: 'holud',        name: 'Marigold Curtain', nameBn: 'গাঁদার পর্দা',   animated: true, category: 'wedding',    isPremium: false, primaryColor: '#D81B72', accentColor: '#FFC629', defaultCover: null },
+  { id: 'nouka',        name: 'Sailing Boat',     nameBn: 'পালতোলা নৌকা', animated: true, category: 'wedding',    isPremium: true,  primaryColor: '#B3122D', accentColor: '#FFB52E', defaultCover: null },
+  { id: 'nikah',        name: 'Star Lattice',     nameBn: 'তারার জালি',    animated: true, category: 'wedding',    isPremium: true,  primaryColor: '#0B5E4A', accentColor: '#E9B44C', defaultCover: null },
+  { id: 'boubhat',      name: 'Biryani Pot',      nameBn: 'দমের ডেগ',      animated: true, category: 'wedding',    isPremium: true,  primaryColor: '#5B1E8C', accentColor: '#FFB52E', defaultCover: null },
+  { id: 'paan',         name: 'Paan Leaf',        nameBn: 'পানচিনি',       animated: true, category: 'engagement', isPremium: false, primaryColor: '#E0246F', accentColor: '#0F7B4F', defaultCover: null },
+  { id: 'nagordola',    name: 'Fairground Wheel', nameBn: 'নাগরদোলা',     animated: true, category: 'birthday',   isPremium: false, primaryColor: '#0E9AA7', accentColor: '#FFD23F', defaultCover: null },
+  { id: 'chandraat',    name: 'Moon Night',       nameBn: 'চাঁদ রাত',       animated: true, category: 'festive',    isPremium: false, primaryColor: '#1B2A6B', accentColor: '#FFC247', defaultCover: null },
+  { id: 'kashphul',     name: 'Kash Flowers',     nameBn: 'কাশফুল',        animated: true, category: 'festive',    isPremium: true,  primaryColor: '#2F8FD8', accentColor: '#C8102E', defaultCover: null },
+  { id: 'kantha',       name: 'Nakshi Kantha',    nameBn: 'নকশিকাঁথা',     animated: true, category: 'other',      isPremium: false, primaryColor: '#C22F2F', accentColor: '#FFC247', defaultCover: null },
+  { id: 'udbodhon',     name: 'Ribbon Cutting',   nameBn: 'ফিতা কাটা',     animated: true, category: 'corporate',  isPremium: false, primaryColor: '#1F4FD8', accentColor: '#FF7A2F', defaultCover: null },
   // Wedding
   { id: 'bloom',        name: 'Bloom',         category: 'wedding',    isPremium: false, primaryColor: '#C9622F', accentColor: '#D4A853', defaultCover: null },
   { id: 'midnight',     name: 'Midnight',      category: 'wedding',    isPremium: true,  primaryColor: '#C5AA6A', accentColor: '#E8D5A3', defaultCover: null },
@@ -144,16 +177,16 @@ export const TEMPLATES: Template[] = [
   { id: 'royal',        name: 'Royal',         category: 'wedding',    isPremium: true,  primaryColor: '#5B2C6F', accentColor: '#D4A853', defaultCover: null },
   // Birthday
   { id: 'confetti',     name: 'Confetti',      category: 'birthday',   isPremium: false, primaryColor: '#E85D9A', accentColor: '#F5C842', defaultCover: null },
-  { id: 'neon',         name: 'Neon',          category: 'birthday',   isPremium: true,  primaryColor: '#FF2D95', accentColor: '#00D4FF', defaultCover: null },
+  { id: 'neon',         name: 'Neon',          category: 'birthday',   isPremium: true,  primaryColor: '#FF2D95', accentColor: '#00D4FF', defaultCover: null, hidden: true },
   { id: 'pastel-dream', name: 'Pastel Dream',  category: 'birthday',   isPremium: true,  primaryColor: '#F8B4D9', accentColor: '#D4B8FF', defaultCover: null },
-  { id: 'bold-loud',    name: 'Bold & Loud',   category: 'birthday',   isPremium: true,  primaryColor: '#FF6B2B', accentColor: '#AAFF00', defaultCover: null },
-  { id: 'elegant-age',  name: 'Elegant Age',   category: 'birthday',   isPremium: true,  primaryColor: '#1A1A2E', accentColor: '#C9A84C', defaultCover: null },
+  { id: 'bold-loud',    name: 'Bold & Loud',   category: 'birthday',   isPremium: true,  primaryColor: '#FF6B2B', accentColor: '#AAFF00', defaultCover: null, hidden: true },
+  { id: 'elegant-age',  name: 'Elegant Age',   category: 'birthday',   isPremium: true,  primaryColor: '#1A1A2E', accentColor: '#C9A84C', defaultCover: null, hidden: true },
   // Corporate
-  { id: 'clean-desk',   name: 'Clean Desk',    category: 'corporate',  isPremium: false, primaryColor: '#1E3A5F', accentColor: '#2C7BE5', defaultCover: null },
-  { id: 'summit',       name: 'Summit',        category: 'corporate',  isPremium: true,  primaryColor: '#0D0D0D', accentColor: '#00C2FF', defaultCover: null },
-  { id: 'boardroom',    name: 'Boardroom',     category: 'corporate',  isPremium: true,  primaryColor: '#1C1C1C', accentColor: '#B8860B', defaultCover: null },
-  { id: 'launch',       name: 'Launch',        category: 'corporate',  isPremium: true,  primaryColor: '#0D4B5F', accentColor: '#FF6B35', defaultCover: null },
-  { id: 'gala-night',   name: 'Gala Night',    category: 'corporate',  isPremium: true,  primaryColor: '#D4A853', accentColor: '#F2E6C9', defaultCover: null },
+  { id: 'clean-desk',   name: 'Clean Desk',    category: 'corporate',  isPremium: false, primaryColor: '#1E3A5F', accentColor: '#2C7BE5', defaultCover: null, hidden: true },
+  { id: 'summit',       name: 'Summit',        category: 'corporate',  isPremium: true,  primaryColor: '#0D0D0D', accentColor: '#00C2FF', defaultCover: null, hidden: true },
+  { id: 'boardroom',    name: 'Boardroom',     category: 'corporate',  isPremium: true,  primaryColor: '#1C1C1C', accentColor: '#B8860B', defaultCover: null, hidden: true },
+  { id: 'launch',       name: 'Launch',        category: 'corporate',  isPremium: true,  primaryColor: '#0D4B5F', accentColor: '#FF6B35', defaultCover: null, hidden: true },
+  { id: 'gala-night',   name: 'Gala Night',    category: 'corporate',  isPremium: true,  primaryColor: '#D4A853', accentColor: '#F2E6C9', defaultCover: null, hidden: true },
   // Engagement
   { id: 'first-yes',    name: 'First Yes',     category: 'engagement', isPremium: false, primaryColor: '#D4727A', accentColor: '#C9A84C', defaultCover: null },
   { id: 'golden-ring',  name: 'Golden Ring',   category: 'engagement', isPremium: true,  primaryColor: '#C9A84C', accentColor: '#B8960C', defaultCover: null },
@@ -164,7 +197,7 @@ export const TEMPLATES: Template[] = [
   { id: 'crescent',       name: 'Crescent',        category: 'festive', isPremium: false, primaryColor: '#2D7A4F', accentColor: '#C9A84C', defaultCover: null },
   { id: 'lantern',        name: 'Lantern',         category: 'festive', isPremium: true,  primaryColor: '#1B6B6B', accentColor: '#E8A030', defaultCover: null },
   { id: 'iftar-table',   name: 'Iftar Table',     category: 'festive', isPremium: true,  primaryColor: '#D4622F', accentColor: '#E8A030', defaultCover: null },
-  { id: 'geometric',     name: 'Geometric',       category: 'festive', isPremium: true,  primaryColor: '#2D7A4F', accentColor: '#C9A84C', defaultCover: null },
+  { id: 'geometric',     name: 'Geometric',       category: 'festive', isPremium: true,  primaryColor: '#2D7A4F', accentColor: '#C9A84C', defaultCover: null, hidden: true },
   { id: 'festive-night', name: 'Festive Night',   category: 'festive', isPremium: true,  primaryColor: '#C9A84C', accentColor: '#8B1A2B', defaultCover: null },
   { id: 'puja-diyas',    name: 'Diyas',           category: 'festive', isPremium: true,  primaryColor: '#D4622F', accentColor: '#E8A030', defaultCover: null },
   { id: 'puja-mandap',   name: 'Floral Mandap',   category: 'festive', isPremium: true,  primaryColor: '#C9622F', accentColor: '#D4A853', defaultCover: null },
@@ -179,6 +212,10 @@ export const TEMPLATES: Template[] = [
   { id: 'housewarming', name: 'Housewarming',  category: 'other',      isPremium: true,  primaryColor: '#C9622F', accentColor: '#3D6B4F', defaultCover: null },
   { id: 'anniversary',  name: 'Anniversary',   category: 'other',      isPremium: true,  primaryColor: '#8B1A2B', accentColor: '#C9A84C', defaultCover: null },
 ]
+
+// The older static designs are hidden for now. To bring them back, remove "t.animated &&".
+export const VISIBLE_TEMPLATES = TEMPLATES.filter((t) => t.animated && !t.hidden)
+export const ANIMATED_TEMPLATES = VISIBLE_TEMPLATES.filter((t) => t.animated)
 
 export const PLAN_ORDER: Record<EventPlan, number> = {
   free: 0,
